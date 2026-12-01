@@ -2,9 +2,181 @@
   {
     "question": "¿Cuándo tengo que pagar la matrícula de invierno en MyUW?",
     "language": "Spanish",
-    "keep": [
-      "MyUW"
-    ],
-    "note": "Sample case: change it or replace it with your own."
+    "keep": ["MyUW"],
+    "note": "Spanish tuition question with MyUW."
+  },
+  {
+    "question": "我无法登录 MyUW。",
+    "language": "Chinese",
+    "keep": ["MyUW"],
+    "note": "Chinese login question preserving MyUW."
+  },
+  {
+    "question": "我不知道I-20表在哪里下载。",
+    "language": "Chinese",
+    "keep": ["I-20"],
+    "note": "Chinese download question preserving I-20."
+  },
+  {
+    "question": "Where can I find my final exam schedule?",
+    "language": "English",
+    "keep": [],
+    "note": "Basic English question; original text must remain unchanged."
+  },
+  {
+    "question": "I cannot access Canvas with my UW NetID.",
+    "language": "English",
+    "keep": ["Canvas", "UW NetID"],
+    "note": "English question with two UW-specific terms."
+  },
+  {
+    "question": "hey!!! i cant log in to MyUW???",
+    "language": "English",
+    "keep": ["MyUW"],
+    "note": "Informal English with spelling and punctuation that must be preserved."
+  },
+  {
+    "question": "How do I reset my Duo authentication?",
+    "language": "English",
+    "keep": ["Duo"],
+    "note": "English technical support question preserving Duo."
+  },
+  {
+    "question": "¿Dónde puedo encontrar información sobre FAFSA?",
+    "language": "Spanish",
+    "keep": ["FAFSA"],
+    "note": "Spanish financial aid question preserving FAFSA."
+  },
+  {
+    "question": "Necesito cambiar mi contraseña de UW NetID.",
+    "language": "Spanish",
+    "keep": ["UW NetID"],
+    "note": "Spanish password question with UW NetID."
+  },
+  {
+    "question": "¿Puedo cambiar mis clases antes del 15 de diciembre?",
+    "language": "Spanish",
+    "keep": [],
+    "note": "Spanish question testing date accuracy."
+  },
+  {
+    "question": "¿Por qué Duo no funciona en mi teléfono nuevo?",
+    "language": "Spanish",
+    "keep": ["Duo"],
+    "note": "Spanish technical question preserving Duo."
+  },
+  {
+    "question": "我的 FAFSA 申请什么时候截止？",
+    "language": "Chinese",
+    "keep": ["FAFSA"],
+    "note": "Chinese financial aid question preserving FAFSA."
+  },
+  {
+    "question": "我需要在12月15日之前支付250美元吗？",
+    "language": "Chinese",
+    "keep": [],
+    "note": "Chinese question testing date and amount accuracy."
+  },
+  {
+    "question": "请问如何使用 Duo 登录 Canvas？",
+    "language": "Chinese",
+    "keep": ["Duo", "Canvas"],
+    "note": "Chinese question with two technical terms."
+  },
+  {
+    "question": "Où puis-je trouver mon emploi du temps sur MyUW ?",
+    "language": "French",
+    "keep": ["MyUW"],
+    "note": "French schedule question preserving MyUW."
+  },
+  {
+    "question": "Comment puis-je réinitialiser mon mot de passe UW NetID ?",
+    "language": "French",
+    "keep": ["UW NetID"],
+    "note": "French password question preserving UW NetID."
+  },
+  {
+    "question": "Je dois payer 350 dollars avant le 20 janvier.",
+    "language": "French",
+    "keep": [],
+    "note": "French sentence testing numbers and dates."
+  },
+  {
+    "question": "Comment puis-je activer Duo sur mon téléphone ?",
+    "language": "French",
+    "keep": ["Duo"],
+    "note": "French technical support question preserving Duo."
+  },
+  {
+    "question": "MyUW에 로그인할 수 없습니다.",
+    "language": "Korean",
+    "keep": ["MyUW"],
+    "note": "Korean login question with MyUW."
+  },
+  {
+    "question": "FAFSA 신청 마감일이 언제인가요?",
+    "language": "Korean",
+    "keep": ["FAFSA"],
+    "note": "Korean financial aid question preserving FAFSA."
+  },
+  {
+    "question": "Duo 인증이 안 돼요. 어떻게 해야 하나요?",
+    "language": "Korean",
+    "keep": ["Duo"],
+    "note": "Korean question with informal wording and Duo."
+  },
+  {
+    "question": "MyUWで授業のスケジュールを確認するにはどうすればいいですか？",
+    "language": "Japanese",
+    "keep": ["MyUW"],
+    "note": "Japanese schedule question preserving MyUW."
+  },
+  {
+    "question": "Wie kann ich mein Passwort für UW NetID zurücksetzen?",
+    "language": "German",
+    "keep": ["UW NetID"],
+    "note": "German password reset question."
+  },
+  {
+    "question": "Onde posso encontrar informações sobre o FAFSA?",
+    "language": "Portuguese",
+    "keep": ["FAFSA"],
+    "note": "Portuguese question preserving FAFSA."
+  },
+  {
+    "question": "¿Cómo puedo usar Duo? I cannot log in to MyUW.",
+    "language": "Spanish",
+    "keep": ["Duo", "MyUW"],
+    "note": "Challenging mixed Spanish-English question."
+  },
+  {
+    "question": "请问 FAFSA deadline 是什么时候？",
+    "language": "Chinese",
+    "keep": ["FAFSA"],
+    "note": "Challenging mixed Chinese-English sentence."
+  },
+  {
+    "question": "Je ne peux pas accéder à MyUW, can you help me?",
+    "language": "French",
+    "keep": ["MyUW"],
+    "note": "Challenging mixed French-English question."
+  },
+  {
+    "question": "MyUW가 안 돼요. Can you help me reset Duo?",
+    "language": "Korean",
+    "keep": ["MyUW", "Duo"],
+    "note": "Challenging mixed Korean-English technical question."
+  },
+  {
+    "question": "¿Puedo pagar $1,250 antes del 12/15/2026 en MyUW?",
+    "language": "Spanish",
+    "keep": ["MyUW"],
+    "note": "Challenging question containing currency, date and university terminology."
+  },
+  {
+    "question": "I-20の更新について教えてください。MyUWでも確認できますか？",
+    "language": "Japanese",
+    "keep": ["I-20", "MyUW"],
+    "note": "Challenging Japanese question with two UW-specific terms."
   }
 ]

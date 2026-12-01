@@ -23,13 +23,46 @@ if __package__:
 else:
     from utils import read_json
 
-instruction = """TODO: say who the LLM is and what it must do."""
+instruction = """You are a language detection and translation assistant for the University of Washington Husky Help Desk.
+Your task is to identify the language of a student's question and translate it into English if necessary.
+If the question is already in English, keep the original text exactly as written.
+Return the detected language and the English text."""
 
-context = """TODO: the labels, rules and facts the LLM needs."""
+context = """Identify the language of the student's question and use its English name, such as English, Spanish, Chinese, or French.
+Translate non-English questions into natural and accurate English without changing their original meaning.
+Keep university-specific names and terms such as FAFSA, MyUW, Registrar, Duo, and I-20 exactly as written.
+Preserve all names, dates, numbers, and other important details from the original question.
+Do not add, remove, or invent any information.
+If the question is already in English, preserve the entire original text exactly, including spelling, punctuation, and capitalization.
+For non-English questions, english_text must contain an English translation, not a copy of the original non-English question."""
 
-examples = """TODO: a few examples of input and the exact output you want."""
+examples = """Example 1:
+Question: ¿Cuándo vence mi I-20?
+Output: {"language": "Spanish", "english_text": "When does my I-20 expire?"}
 
-output_format = """TODO: the exact JSON the LLM must return."""
+Example 2:
+Question: 我无法登录 MyUW。
+Output: {"language": "Chinese", "english_text": "I cannot log in to MyUW."}
+
+Example 3:
+Question: hey!! i cant login to MyUW???
+Output: {"language": "English", "english_text": "hey!! i cant login to MyUW???"}
+
+Example 4:
+Question: Mon rendez-vous avec le Registrar est le 15 décembre à 10h30.
+Output: {"language": "French", "english_text": "My appointment with the Registrar is on December 15 at 10:30 AM."}"""
+
+output_format = """Return only a valid JSON object with exactly two keys:
+"language": the detected language name in English, as a string.
+"english_text": the English translation of the question, as a string.
+
+Use this exact JSON structure:
+{
+  "language": "Spanish",
+  "english_text": "When does my I-20 expire?"
+}
+
+Do not include explanations, Markdown code blocks, or any text outside the JSON object."""
 
 
 def build_prompt(text):
@@ -43,14 +76,35 @@ Output:</query>"""
 
 
 def to_english(text):
-    # TODO: write this function. The docstring at the top of this file is the contract.
-    # 1. build_prompt(...), call
-    #    ollama.generate(model="llama3.2", prompt=prompt, format="json", options={"num_predict": 500}),
-    #    and read the answer with read_json.
-    # 2. Check it: language is a str, and english_text is a str that is not empty. Ask for the two keys language and english_text.
-    #    Ask again (up to 3 tries) if it fails, then raise ValueError.
-    # 3. If the language is English, english_text is the question exactly as written. Return {"language": ..., "english_text": ...}.
-    raise NotImplementedError("to_english is not written yet")
+    # Build the prompt using the student's question.
+    prompt = build_prompt(text)
+
+    # Retry up to three times if the response is invalid.
+    for attempt in range(3):
+        # Generate a JSON response using Llama 3.2.
+        response = ollama.generate(
+            model="llama3.2",
+            prompt=prompt,
+            format="json",
+            options={"num_predict": 500}
+        )
+
+        # Convert the JSON response into a Python dictionary.
+        result = read_json(response["response"])
+
+        # Check the required fields.
+        language = result.get("language")
+        english_text = result.get("english_text")
+
+        if type(language) == str and type(english_text) == str and english_text.strip():
+            # Preserve the original text if it is already English.
+            if language == "English":
+                english_text = text
+
+            return {"language": language, "english_text": english_text}
+
+    # Raise an error if all three attempts fail.
+    raise ValueError("Failed to get a valid response after 3 tries")
 
 
 if __name__ == "__main__":
