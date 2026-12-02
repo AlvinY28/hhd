@@ -1,12 +1,251 @@
 [
   {
-    "answer": "Laptops must be returned by June 12, 2027. A $5 fee is charged for each day a laptop is late. You can keep the laptop over the summer.",
-    "policy_text": "Students can borrow a laptop from the library for one quarter. Laptops must be returned by June 12, 2027. A $5 fee is charged for each day a laptop is late.",
+    "answer": "An unofficial copy can be viewed in MyUW.",
+    "policy_text": "Order an official UW transcript online through Parchment. Paper transcripts can no longer be ordered or picked up at a campus registration office. An official transcript costs $13 for each copy. You can view your unofficial transcript in MyUW.",
     "statuses": [
-      "supported",
+      "supported"
+    ],
+    "source": "transcripts"
+  },
+  {
+    "answer": "Parchment delivers every order within one hour.",
+    "policy_text": "Order an official UW transcript online through Parchment. Paper transcripts can no longer be ordered or picked up at a campus registration office. An official transcript costs $13 for each copy. You can view your unofficial transcript in MyUW.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "transcripts"
+  },
+  {
+    "answer": "A campus registration office cannot issue a paper transcript for pickup. Two official copies together cost $13.",
+    "policy_text": "Order an official UW transcript online through Parchment. Paper transcripts can no longer be ordered or picked up at a campus registration office. An official transcript costs $13 for each copy. You can view your unofficial transcript in MyUW.",
+    "statuses": [
       "supported",
       "unsupported"
     ],
-    "note": "Sample case with a made-up policy: change it or replace it with your own."
+    "source": "transcripts"
+  },
+  {
+    "answer": "Use the Current Quarter Drop during the late drop period.",
+    "policy_text": "The last day to change your Winter 2027 registration in Register.UW without a $20 Change of Registration Fee is January 10, 2027. The Late Course Drop Period for Winter 2027 is January 19, 2027 to March 12, 2027. In the Late Course Drop Period, you must use the Current Quarter Drop, and a $20 Change of Registration Fee is charged.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "winter_drops"
+  },
+  {
+    "answer": "The last day to change Winter 2027 registration without the fee is January 19, 2027.",
+    "policy_text": "The last day to change your Winter 2027 registration in Register.UW without a $20 Change of Registration Fee is January 10, 2027. The Late Course Drop Period for Winter 2027 is January 19, 2027 to March 12, 2027. In the Late Course Drop Period, you must use the Current Quarter Drop, and a $20 Change of Registration Fee is charged.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "winter_drops"
+  },
+  {
+    "answer": "A late course drop carries a $20 registration change fee. The fee is refunded after graduation.",
+    "policy_text": "The last day to change your Winter 2027 registration in Register.UW without a $20 Change of Registration Fee is January 10, 2027. The Late Course Drop Period for Winter 2027 is January 19, 2027 to March 12, 2027. In the Late Course Drop Period, you must use the Current Quarter Drop, and a $20 Change of Registration Fee is charged.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "winter_drops"
+  },
+  {
+    "answer": "Students on OPT can use the same travel signature for twelve months.",
+    "policy_text": "You need a valid travel signature on your I-20 or DS-2019 to return to the U.S. after travel abroad. You do not need a travel signature when you leave the United States. A travel signature is valid for one year. For F-1 students on OPT, a travel signature is valid for six months. Request an electronic travel signature through MyISSS.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "travel_signatures"
+  },
+  {
+    "answer": "Leaving the United States does not require a travel signature.",
+    "policy_text": "You need a valid travel signature on your I-20 or DS-2019 to return to the U.S. after travel abroad. You do not need a travel signature when you leave the United States. A travel signature is valid for one year. For F-1 students on OPT, a travel signature is valid for six months. Request an electronic travel signature through MyISSS.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "travel_signatures"
+  },
+  {
+    "answer": "Electronic travel signatures can be requested in MyISSS. Electronic requests are processed within a day.",
+    "policy_text": "You need a valid travel signature on your I-20 or DS-2019 to return to the U.S. after travel abroad. You do not need a travel signature when you leave the United States. A travel signature is valid for one year. For F-1 students on OPT, a travel signature is valid for six months. Request an electronic travel signature through MyISSS.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "travel_signatures"
+  },
+  {
+    "answer": "ISS approval must come before an F-1 student reduces their course load.",
+    "policy_text": "F-1 students must always get authorization from ISS before they enroll less than full-time. You can request a reduced course load for a documented medical reason. You can also request a reduced course load for limited academic challenges. If you are graduating, you can request to enroll in only your remaining credits.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "reduced_load"
+  },
+  {
+    "answer": "Graduating students automatically qualify to reduce their credits without authorization.",
+    "policy_text": "F-1 students must always get authorization from ISS before they enroll less than full-time. You can request a reduced course load for a documented medical reason. You can also request a reduced course load for limited academic challenges. If you are graduating, you can request to enroll in only your remaining credits.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "reduced_load"
+  },
+  {
+    "answer": "A documented medical reason can be grounds for requesting a reduced course load. Any academic difficulty guarantees approval.",
+    "policy_text": "F-1 students must always get authorization from ISS before they enroll less than full-time. You can request a reduced course load for a documented medical reason. You can also request a reduced course load for limited academic challenges. If you are graduating, you can request to enroll in only your remaining credits.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "reduced_load"
+  },
+  {
+    "answer": "Both applications open on October 1, 2026 for the 2027-2028 cycle.",
+    "policy_text": "The 2027-2028 FAFSA and WASFA are available from October 1, 2026. To meet the UW priority filing date, apply by February 1, 2027.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "fafsa"
+  },
+  {
+    "answer": "Submitting before the priority date guarantees a scholarship.",
+    "policy_text": "The 2027-2028 FAFSA and WASFA are available from October 1, 2026. To meet the UW priority filing date, apply by February 1, 2027.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "fafsa"
+  },
+  {
+    "answer": "Applications submitted after the priority filing date are always rejected. The priority filing date is February 1, 2027.",
+    "policy_text": "The 2027-2028 FAFSA and WASFA are available from October 1, 2026. To meet the UW priority filing date, apply by February 1, 2027.",
+    "statuses": [
+      "unsupported",
+      "supported"
+    ],
+    "source": "fafsa"
+  },
+  {
+    "answer": "Winter aid begins paying into tuition accounts on December 31, 2026.",
+    "policy_text": "Winter 2027 financial aid starts to pay into your tuition account on December 31, 2026. The Winter 2027 tuition due date is January 22, 2027. A Late Payment Fee is added to unpaid tuition balances on January 25, 2027.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "winter_aid"
+  },
+  {
+    "answer": "A student may pay Winter 2027 tuition on January 25 and still meet the due date.",
+    "policy_text": "Winter 2027 financial aid starts to pay into your tuition account on December 31, 2026. The Winter 2027 tuition due date is January 22, 2027. A Late Payment Fee is added to unpaid tuition balances on January 25, 2027.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "winter_aid"
+  },
+  {
+    "answer": "Winter 2027 tuition is due January 22, 2027. The late payment fee is $25.",
+    "policy_text": "Winter 2027 financial aid starts to pay into your tuition account on December 31, 2026. The Winter 2027 tuition due date is January 22, 2027. A Late Payment Fee is added to unpaid tuition balances on January 25, 2027.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "winter_aid"
+  },
+  {
+    "answer": "Identity.UW lets you reset your UW NetID password.",
+    "policy_text": "You can reset your UW NetID password at the Identity.UW website. Your UW NetID is the first part of your UW email address. If you forgot your UW NetID, use the Find your UW NetID tool at Identity.UW.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "netid_password"
+  },
+  {
+    "answer": "Resetting a password changes your UW email address.",
+    "policy_text": "You can reset your UW NetID password at the Identity.UW website. Your UW NetID is the first part of your UW email address. If you forgot your UW NetID, use the Find your UW NetID tool at Identity.UW.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "netid_password"
+  },
+  {
+    "answer": "Your entire UW email address is your NetID. Identity.UW has a tool for finding a forgotten NetID.",
+    "policy_text": "You can reset your UW NetID password at the Identity.UW website. Your UW NetID is the first part of your UW email address. If you forgot your UW NetID, use the Find your UW NetID tool at Identity.UW.",
+    "statuses": [
+      "unsupported",
+      "supported"
+    ],
+    "source": "netid_password"
+  },
+  {
+    "answer": "UW-IT verifies your identity before issuing a bypass code.",
+    "policy_text": "Two-factor authentication with Duo is required to sign in on the web. UW-IT must check your identity before it gives you a bypass code. To get a bypass code, call the UW-IT Technology Service Center at (206) 221-5000, option 1. Never approve a Duo push that you did not ask for.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "duo_bypass"
+  },
+  {
+    "answer": "You should approve an unexpected Duo push if it arrives during working hours.",
+    "policy_text": "Two-factor authentication with Duo is required to sign in on the web. UW-IT must check your identity before it gives you a bypass code. To get a bypass code, call the UW-IT Technology Service Center at (206) 221-5000, option 1. Never approve a Duo push that you did not ask for.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "duo_bypass"
+  },
+  {
+    "answer": "Select option 1 when calling the Technology Service Center for a bypass code. Bypass codes never expire.",
+    "policy_text": "Two-factor authentication with Duo is required to sign in on the web. UW-IT must check your identity before it gives you a bypass code. To get a bypass code, call the UW-IT Technology Service Center at (206) 221-5000, option 1. Never approve a Duo push that you did not ask for.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "duo_bypass"
+  },
+  {
+    "answer": "The housing prepayment goes toward the autumn quarter housing statement.",
+    "policy_text": "A $500 prepayment is required for on-campus housing. Paying the prepayment is the last step in submitting your housing application. The prepayment is applied to your autumn quarter housing statement. You can find your application on the StarRez Housing Portal.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "housing_prepayment"
+  },
+  {
+    "answer": "Paying the housing prepayment is the first step in submitting the application.",
+    "policy_text": "A $500 prepayment is required for on-campus housing. Paying the prepayment is the last step in submitting your housing application. The prepayment is applied to your autumn quarter housing statement. You can find your application on the StarRez Housing Portal.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "housing_prepayment"
+  },
+  {
+    "answer": "On-campus housing requires a $500 prepayment. Paying it guarantees a single room.",
+    "policy_text": "A $500 prepayment is required for on-campus housing. Paying the prepayment is the last step in submitting your housing application. The prepayment is applied to your autumn quarter housing statement. You can find your application on the StarRez Housing Portal.",
+    "statuses": [
+      "supported",
+      "unsupported"
+    ],
+    "source": "housing_prepayment"
+  },
+  {
+    "answer": "A student can cancel a housing application using StarRez.",
+    "policy_text": "Cancel your housing application in the StarRez Housing Portal. For a Winter 2027 residence hall application, the cancellation charge is $350 from November 1, 2026 to November 15, 2026. The charge is $500 from November 16, 2026 to November 30, 2026. From December 1, 2026 to January 2, 2027, the charge is $500 plus a $15 late charge for each day. There is no charge if you cancel within one week of applying and you have not been assigned a room.",
+    "statuses": [
+      "supported"
+    ],
+    "source": "winter_cancellation"
+  },
+  {
+    "answer": "From December 1, 2026 to January 2, 2027, the $15 late charge is assessed only once.",
+    "policy_text": "Cancel your housing application in the StarRez Housing Portal. For a Winter 2027 residence hall application, the cancellation charge is $350 from November 1, 2026 to November 15, 2026. The charge is $500 from November 16, 2026 to November 30, 2026. From December 1, 2026 to January 2, 2027, the charge is $500 plus a $15 late charge for each day. There is no charge if you cancel within one week of applying and you have not been assigned a room.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "winter_cancellation"
+  },
+  {
+    "answer": "Any applicant can cancel free of charge within one week even after receiving a room assignment.",
+    "policy_text": "Cancel your housing application in the StarRez Housing Portal. For a Winter 2027 residence hall application, the cancellation charge is $350 from November 1, 2026 to November 15, 2026. The charge is $500 from November 16, 2026 to November 30, 2026. From December 1, 2026 to January 2, 2027, the charge is $500 plus a $15 late charge for each day. There is no charge if you cancel within one week of applying and you have not been assigned a room.",
+    "statuses": [
+      "unsupported"
+    ],
+    "source": "winter_cancellation"
   }
 ]

@@ -5,7 +5,7 @@ Type a question, "demo" to send the 10 questions in data/cases.json, or "quit" t
 The policies are in data/policies.json. This assistant does not browse the web.
 """
 from llm.details import extract
-from llm.fact_check import check_answer
+from llm.fact_check import review_draft
 from llm.language import to_english
 from llm.privacy import redact
 from llm.reply import draft_policy_answer
@@ -22,7 +22,7 @@ def office_policies(office):
 
 
 def handle_question(message):
-    """Runs one question through every tool and prints a checked answer."""
+    """Print a reply and return the review fields when a policy draft was checked."""
     english = to_english(message)
     redacted = redact(english["english_text"])
     question = redacted["redacted_text"]
@@ -38,24 +38,22 @@ def handle_question(message):
         print("Please contact the office. No policy here answers this question.")
         return
 
-    # Keep only the sentences that Fact Checking says the policy supports.
-    checked = check_answer(draft["answer"], draft["policy"]["text"])
-    for check in checked["checks"]:
-        if check["status"] == "supported":
-            print("- " + check["claim"])
-        else:
-            print("- [left out, not in the policy] " + check["claim"])
+    reviewed = review_draft(question, draft["answer"], draft["policy"]["text"], sorted_question["office"])
+    print(reviewed["reply"])
+    if reviewed["decision"] == "human":
+        return reviewed
 
     details = extract(draft["policy"]["text"])
     for key in ["deadlines", "fees", "required_documents"]:
         if details[key]:
             print(key.replace("_", " ").capitalize() + ": " + ", ".join(details[key]))
     print("Source: " + draft["policy"]["title"] + ", " + draft["policy"]["url"])
+    return reviewed
 
 
 def run(message):
     try:
-        handle_question(message)
+        return handle_question(message)
     except NotImplementedError as error:
         print("Not ready yet:", error)
     except (ValueError, ConnectionError) as error:
