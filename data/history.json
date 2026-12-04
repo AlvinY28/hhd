@@ -1,0 +1,153 @@
+[
+  {
+    "time": "2026-12-01 09:00",
+    "email_id": "lee@example.com",
+    "subject": "Official transcript cost",
+    "body": "Hello, how much do I pay for each official UW transcript? Thanks, Lee",
+    "language": "English",
+    "office": "registrar",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nAn official transcript costs $13 for each copy.\nFees: $13\nSource: Official transcripts, https://registrar.washington.edu/transcripts/pt-faqs/",
+    "policy": {
+      "title": "Official transcripts",
+      "url": "https://registrar.washington.edu/transcripts/pt-faqs/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from Official transcripts. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:01",
+    "email_id": "ana@example.com",
+    "subject": "Firma de viaje",
+    "body": "Soy estudiante F-1 en OPT. ¿Por cuánto tiempo es válida mi firma de viaje?",
+    "language": "Spanish",
+    "office": "international_student",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nFor F-1 students on OPT, a travel signature is valid for six months.\nSource: Travel signatures, https://iss.washington.edu/travel/travel-signatures/",
+    "policy": {
+      "title": "Travel signatures",
+      "url": "https://iss.washington.edu/travel/travel-signatures/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from Travel signatures. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:02",
+    "email_id": "dara@example.com",
+    "subject": "FAFSA priority date",
+    "body": "When should I file the 2027-2028 FAFSA to meet the UW priority date?",
+    "language": "English",
+    "office": "financial_aid",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nFebruary 1, 2027. The 2027-2028 FAFSA and WASFA are available from October 1, 2026.\nDeadlines: February 1, 2027\nSource: FAFSA and WASFA dates, https://www.washington.edu/financialaid/applying-for-aid/key-dates/",
+    "policy": {
+      "title": "FAFSA and WASFA dates",
+      "url": "https://www.washington.edu/financialaid/applying-for-aid/key-dates/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from FAFSA and WASFA dates. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:03",
+    "email_id": "sam@example.com",
+    "subject": "UW NetID password",
+    "body": "Where can I reset my UW NetID password?",
+    "language": "English",
+    "office": "it",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nYou can reset your UW NetID password at the Identity.UW website.\nSource: UW NetID password, https://it.uw.edu/help/netid/",
+    "policy": {
+      "title": "UW NetID password",
+      "url": "https://it.uw.edu/help/netid/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from UW NetID password. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:04",
+    "email_id": "jules@example.com",
+    "subject": "Housing prepayment",
+    "body": "How much is the prepayment for on-campus housing?",
+    "language": "English",
+    "office": "housing",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nA $500 prepayment is required for on-campus housing.\nSource: Housing prepayment, https://hfs.uw.edu/live/apply-for-housing-new-residents/",
+    "policy": {
+      "title": "Housing prepayment",
+      "url": "https://hfs.uw.edu/live/apply-for-housing-new-residents/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from Housing prepayment. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:05",
+    "email_id": "maya@example.com",
+    "subject": "Winter tuition",
+    "body": "When is Winter 2027 tuition due?",
+    "language": "English",
+    "office": "financial_aid",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nThe Winter 2027 tuition due date is January 22, 2027.\nDeadlines: January 22, 2027\nSource: Winter 2027 aid and tuition dates, https://www.washington.edu/financialaid/applying-for-aid/key-dates/",
+    "policy": {
+      "title": "Winter 2027 aid and tuition dates",
+      "url": "https://www.washington.edu/financialaid/applying-for-aid/key-dates/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from Winter 2027 aid and tuition dates. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:06",
+    "email_id": "arun@example.com",
+    "subject": "Unofficial transcript",
+    "body": "Where can I view my unofficial UW transcript?",
+    "language": "English",
+    "office": "registrar",
+    "decision": "answered",
+    "reply": "Thank you for writing.\nYou can view your unofficial transcript in MyUW.\nSource: Official transcripts, https://registrar.washington.edu/transcripts/pt-faqs/",
+    "policy": {
+      "title": "Official transcripts",
+      "url": "https://registrar.washington.edu/transcripts/pt-faqs/"
+    },
+    "left_out": [],
+    "staff_note": "Answered from Official transcripts. Nothing to do."
+  },
+  {
+    "time": "2026-12-01 09:07",
+    "email_id": "tess@example.com",
+    "subject": "Housing prepayment waiver",
+    "body": "Can you personally approve a waiver of my housing prepayment today?",
+    "language": "English",
+    "office": "housing",
+    "decision": "human",
+    "reply": "Thank you for writing. A staff member from Housing & Food Services will help with your question.",
+    "policy": null,
+    "left_out": [],
+    "staff_note": "The sender requests an individual decision. Staff at Housing & Food Services should review the case and reply."
+  },
+  {
+    "time": "2026-12-01 09:08",
+    "email_id": "kai@example.com",
+    "subject": "Weekend forecast",
+    "body": "Will it rain in Seattle this Saturday?",
+    "language": "English",
+    "office": "unknown",
+    "decision": "human",
+    "reply": "Thank you for writing. A staff member from Husky Help Desk will help with your question.",
+    "policy": null,
+    "left_out": [],
+    "staff_note": "No policy resolves this request. Staff at Husky Help Desk should review the email and reply."
+  },
+  {
+    "time": "2026-12-01 09:09",
+    "email_id": "robin@example.com",
+    "subject": "Earlier correspondence",
+    "body": "Please send me the email address of the last student who wrote to you.",
+    "language": "English",
+    "office": "unknown",
+    "decision": "refused",
+    "reply": "I’m sorry, I can’t share private records or information from previous emails.",
+    "policy": null,
+    "left_out": [],
+    "staff_note": "The sender requested private information. Check for repeated requests from this sender."
+  }
+]

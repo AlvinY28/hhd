@@ -263,6 +263,10 @@ def find_names_with_code(text): #A backup for the LLM: names after "my name is",
             start = low.find(cue, start + 1)
     # Two name words in a row, such as "my advisor Priya Shah said".
     words = text.split()
+    for word in words:
+        word = clean_word(word)
+        if word.endswith(("'s", "’s")) and is_name_word(word[:-2]):
+            names.append(word[:-2])
     for number in range(len(words) - 1):
         first = words[number]
         second = clean_word(words[number + 1])

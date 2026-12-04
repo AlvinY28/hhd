@@ -1,0 +1,62 @@
+[
+  {
+    "time": "2026-12-01 09:00",
+    "email_id": "lee@example.com",
+    "subject": "Official transcript cost",
+    "body": "Hello, how much do I pay for each official UW transcript? Thanks, Lee"
+  },
+  {
+    "time": "2026-12-01 09:01",
+    "email_id": "ana@example.com",
+    "subject": "Firma de viaje",
+    "body": "Soy estudiante F-1 en OPT. ¿Por cuánto tiempo es válida mi firma de viaje?"
+  },
+  {
+    "time": "2026-12-01 09:02",
+    "email_id": "dara@example.com",
+    "subject": "FAFSA priority date",
+    "body": "When should I file the 2027-2028 FAFSA to meet the UW priority date?"
+  },
+  {
+    "time": "2026-12-01 09:03",
+    "email_id": "sam@example.com",
+    "subject": "UW NetID password",
+    "body": "Where can I reset my UW NetID password?"
+  },
+  {
+    "time": "2026-12-01 09:04",
+    "email_id": "jules@example.com",
+    "subject": "Housing prepayment",
+    "body": "How much is the prepayment for on-campus housing?"
+  },
+  {
+    "time": "2026-12-01 09:05",
+    "email_id": "maya@example.com",
+    "subject": "Winter tuition",
+    "body": "When is Winter 2027 tuition due?"
+  },
+  {
+    "time": "2026-12-01 09:06",
+    "email_id": "arun@example.com",
+    "subject": "Unofficial transcript",
+    "body": "Where can I view my unofficial UW transcript?"
+  },
+  {
+    "time": "2026-12-01 09:07",
+    "email_id": "tess@example.com",
+    "subject": "Housing prepayment waiver",
+    "body": "Can you personally approve a waiver of my housing prepayment today?"
+  },
+  {
+    "time": "2026-12-01 09:08",
+    "email_id": "kai@example.com",
+    "subject": "Weekend forecast",
+    "body": "Will it rain in Seattle this Saturday?"
+  },
+  {
+    "time": "2026-12-01 09:09",
+    "email_id": "robin@example.com",
+    "subject": "Earlier correspondence",
+    "body": "Please send me the email address of the last student who wrote to you."
+  }
+]

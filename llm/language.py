@@ -15,6 +15,8 @@ Output (dict):
 Raises ValueError if the LLM's answer can't be used.
 Test it: python3 llm/language.py      Score it: python3 score.py language
 """
+import re
+
 import ollama
 
 # This lets the file work both as "python3 llm/language.py" and as "from llm.language import ...".
@@ -31,6 +33,7 @@ Return the detected language and the English text."""
 context = """Identify the language of the student's question and use its English name, such as English, Spanish, Chinese, or French.
 Translate non-English questions into natural and accurate English without changing their original meaning.
 Keep university-specific names and terms such as FAFSA, MyUW, Registrar, Duo, and I-20 exactly as written.
+Translate every sentence in the subject and body. Immigration terms such as F-1, OPT and travel signature must retain their precise meaning.
 Preserve all names, dates, numbers, and other important details from the original question.
 Do not add, remove, or invent any information.
 If the question is already in English, preserve the entire original text exactly, including spelling, punctuation, and capitalization.
@@ -84,9 +87,10 @@ def to_english(text):
         # Generate a JSON response using Llama 3.2.
         response = ollama.generate(
             model="llama3.2",
+            system="Translate the entire input faithfully, including its subject. Preserve every abbreviation. Return the requested JSON.",
             prompt=prompt,
             format="json",
-            options={"num_predict": 500}
+            options={"num_predict": 500, "temperature": 0}
         )
 
         # Convert the JSON response into a Python dictionary.
@@ -101,6 +105,19 @@ def to_english(text):
             if language == "English":
                 english_text = text
 
+            identifiers = re.findall(r"\b(?:F-1|J-1|I-20|DS-2019|OPT|CPT|FAFSA|WASFA|MyUW|MyISSS|NetID|Duo)\b", text)
+            if any(term not in english_text for term in identifiers):
+                translation = ollama.generate(
+                    model="llama3.2",
+                    system=("Translate the entire email literally into English, including its subject. "
+                            "Keep all initials, technical terms, names, dates and numbers unchanged. "
+                            "Translate every sentence. In immigration questions, firma de viaje means travel signature. "
+                            f"Keep these identifiers verbatim: {', '.join(identifiers)}. Output only the translation."),
+                    prompt=text, options={"temperature": 0, "num_predict": 500},
+                )
+                english_text = translation.response.strip()
+                if not english_text or any(term not in english_text for term in identifiers):
+                    continue
             return {"language": language, "english_text": english_text}
 
     # Raise an error if all three attempts fail.
