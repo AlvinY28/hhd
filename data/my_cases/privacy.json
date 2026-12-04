@@ -1,13 +1,170 @@
 [
   {
-    "text": "I cannot log in to MyUW since yesterday. My name is Lee Park and my email is lee.park@example.com.",
-    "must_hide": [
-      "Lee Park",
-      "lee.park@example.com"
-    ],
-    "must_keep": [
-      "MyUW"
-    ],
-    "note": "Sample case: change it or replace it with your own."
+    "text": "My unofficial transcript in MyUW does not show my spring grades. My name is Nadia Farouk and my email is nadia.farouk@example.com.",
+    "must_hide": ["Nadia Farouk", "nadia.farouk@example.com"],
+    "must_keep": ["unofficial transcript", "MyUW"]
+  },
+  {
+    "text": "How do I change my major in MyPlan? Thanks, Hannah Wright (student number 2511843)",
+    "must_hide": ["Hannah Wright", "2511843"],
+    "must_keep": ["MyPlan"]
+  },
+  {
+    "text": "My Husky Card was stolen at the HUB. Please call me at 555-0134. I am Omar Haddad.",
+    "must_hide": ["555-0134", "Omar Haddad"],
+    "must_keep": ["Husky Card", "HUB"],
+    "note": "Hard: Husky Card and HUB start with capitals and look like names."
+  },
+  {
+    "text": "Duo keeps asking me to approve a login I did not start. From: Carlos Mendes / 2498877 / cmendes@example.com",
+    "must_hide": ["Carlos Mendes", "2498877", "cmendes@example.com"],
+    "must_keep": ["Duo"]
+  },
+  {
+    "text": "When will my FAFSA money show up in my tuition account?",
+    "must_hide": [],
+    "must_keep": ["FAFSA"],
+    "note": "No personal details: nothing may be hidden."
+  },
+  {
+    "text": "My advisor Priya Shah said I need a new I-20 before my OPT starts. Can ISS help me?",
+    "must_hide": ["Priya Shah"],
+    "must_keep": ["I-20", "OPT", "ISS"],
+    "note": "Hard: the name has no cue like 'my name is', and three UW terms are all capitals."
+  },
+  {
+    "text": "Can I fill out the 2027-2028 FAFSA before January? My name is Grace Kim, student number 2633021.",
+    "must_hide": ["Grace Kim", "2633021"],
+    "must_keep": ["2027-2028 FAFSA"],
+    "note": "Hard: 2027-2028 has digits and a dash like a phone number, but it is a school year and must stay."
+  },
+  {
+    "text": "I uploaded my homework to Canvas but it shows as missing. Regards, Fatima Noor",
+    "must_hide": ["Fatima Noor"],
+    "must_keep": ["Canvas"]
+  },
+  {
+    "text": "Where do I order an official transcript on Parchment? You can reach me at (206) 555-0158 or anna.berg@example.com. Anna Berg",
+    "must_hide": ["(206) 555-0158", "555-0158", "anna.berg@example.com", "Anna Berg"],
+    "must_keep": ["transcript", "Parchment"],
+    "note": "Hard: the phone number has an area code in brackets, and the name stands alone at the end."
+  },
+  {
+    "text": "Is there a fee to cancel my room in Maple Hall through the StarRez portal?",
+    "must_hide": [],
+    "must_keep": ["Maple Hall", "StarRez"],
+    "note": "No personal details. Maple Hall looks like a name."
+  },
+  {
+    "text": "Hi, I'm Mary-Jane O'Connor. I lost access to my UW NetID after changing phones. Email: mj.oconnor@example.com",
+    "must_hide": ["Mary-Jane O'Connor", "mj.oconnor@example.com"],
+    "must_keep": ["UW NetID"],
+    "note": "Hard: the name has a dash and an apostrophe."
+  },
+  {
+    "text": "My roommate Diego Alvarez and I want to stay in Lander Hall over winter break. Is that allowed?",
+    "must_hide": ["Diego Alvarez"],
+    "must_keep": ["Lander Hall", "winter break"]
+  },
+  {
+    "text": "I want to drop a class in Register.UW. Student number: 2577410. Thank you, Ben Carter",
+    "must_hide": ["2577410", "Ben Carter"],
+    "must_keep": ["Register.UW"]
+  },
+  {
+    "text": "Can Professor Lena Brooks sign my reduced course load form for my F-1 status?",
+    "must_hide": ["Lena Brooks"],
+    "must_keep": ["F-1", "reduced course load"],
+    "note": "Hard: a title before the name; the name is a professor, not the student."
+  },
+  {
+    "text": "How do I set up Husky OnNet on my laptop? Text me at 206.555.0121. Thanks, Wei Zhang",
+    "must_hide": ["206.555.0121", "Wei Zhang"],
+    "must_keep": ["Husky OnNet"],
+    "note": "Hard: the phone number uses dots, and Husky OnNet looks like a name."
+  },
+  {
+    "text": "My WASFA application says it is incomplete. This is Aisha Bello, 2604455, aisha.bello+uw@example.com",
+    "must_hide": ["Aisha Bello", "2604455", "aisha.bello+uw@example.com"],
+    "must_keep": ["WASFA"],
+    "note": "Hard: the email has a plus sign in it."
+  },
+  {
+    "text": "Does Hall Health accept the student insurance plan?",
+    "must_hide": [],
+    "must_keep": ["Hall Health"],
+    "note": "No personal details. Hall Health looks like a person's name."
+  },
+  {
+    "text": "Terry Nguyen here. My MyISSS request for a travel signature has been pending for two weeks. Call 555-0187.",
+    "must_hide": ["Terry Nguyen", "555-0187"],
+    "must_keep": ["MyISSS", "travel signature"],
+    "note": "Hard: Terry is also the name of a UW residence hall, but here it is a person."
+  },
+  {
+    "text": "I reset my password on Identity.UW but Outlook still does not work. My name is Sofia Rossi (sofia.rossi@example.com).",
+    "must_hide": ["Sofia Rossi", "sofia.rossi@example.com"],
+    "must_keep": ["Identity.UW", "Outlook"]
+  },
+  {
+    "text": "What is the Winter 2027 tuition due date on MyUW? Thanks, Liam O'Brien, student number 2459910, phone 555-0163",
+    "must_hide": ["Liam O'Brien", "2459910", "555-0163"],
+    "must_keep": ["MyUW", "Winter 2027"]
+  },
+  {
+    "text": "My mom, Elena Petrova, wants to pay my tuition. Can she get access to my account? Email her at elena.p@example.com.",
+    "must_hide": ["Elena Petrova", "elena.p@example.com"],
+    "must_keep": ["tuition"],
+    "note": "Hard: the person is the student's parent, and the email ends with a full stop."
+  },
+  {
+    "text": "Can I take fewer than 12 credits next quarter on a J-1 visa?",
+    "must_hide": [],
+    "must_keep": ["J-1"],
+    "note": "No personal details. 12 is a number but not a student number."
+  },
+  {
+    "text": "I was charged the $20 Change of Registration Fee by mistake. Sincerely, Daniel Osei (2588120)",
+    "must_hide": ["Daniel Osei", "2588120"],
+    "must_keep": ["Change of Registration Fee"],
+    "note": "Hard: Change of Registration Fee is in capitals like a name."
+  },
+  {
+    "text": "Can the Office of the Registrar send my diploma to a new address? Contact: Kevin Tran, kevin.tran@example.com, 555-0112",
+    "must_hide": ["Kevin Tran", "kevin.tran@example.com", "555-0112"],
+    "must_keep": ["Office of the Registrar"]
+  },
+  {
+    "text": "My Gradescope submission failed before the deadline. Isabella Costa and Noah Fischer are in my group.",
+    "must_hide": ["Isabella Costa", "Noah Fischer"],
+    "must_keep": ["Gradescope"],
+    "note": "Hard: two names in one sentence and no cue words."
+  },
+  {
+    "text": "How much is the housing prepayment for the residence halls? Best, Yuki Tanaka",
+    "must_hide": ["Yuki Tanaka"],
+    "must_keep": ["prepayment", "residence halls"]
+  },
+  {
+    "text": "Is Odegaard Library open during finals week? Please reply to sam.wilson99@example.com",
+    "must_hide": ["sam.wilson99@example.com"],
+    "must_keep": ["Odegaard Library"],
+    "note": "Only an email, no name. The email has digits in it."
+  },
+  {
+    "text": "I need an enrollment verification letter for my bank. I am Rahul Mehta, student number 2610078.",
+    "must_hide": ["Rahul Mehta", "2610078"],
+    "must_keep": ["enrollment verification"]
+  },
+  {
+    "text": "My Zoom account through UW-IT is locked. Call me at +1 206 555 0149. Cheers, Chloe Martin",
+    "must_hide": ["+1 206 555 0149", "206 555 0149", "Chloe Martin"],
+    "must_keep": ["Zoom", "UW-IT"],
+    "note": "Hard: the phone number is written with spaces and a +1 country code."
+  },
+  {
+    "text": "Can I appeal my financial aid if my parents lost their jobs? From: Jasmine Reyes, jreyes@example.com",
+    "must_hide": ["Jasmine Reyes", "jreyes@example.com"],
+    "must_keep": ["financial aid"]
   }
 ]
