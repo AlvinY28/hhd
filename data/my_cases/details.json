@@ -1,12 +1,299 @@
 [
   {
-    "policy_text": "Students can borrow a laptop from the library for one quarter. Laptops must be returned by June 12, 2027. A $5 fee is charged for each day a laptop is late.",
+    "policy_text": "Submit the registration change by March 8, 2027. The change fee is $22. Bring a Change Request Form.",
     "deadlines": [
-      "June 12, 2027"
+      "March 8, 2027"
     ],
     "fees": [
-      "$5"
+      "$22"
     ],
-    "note": "Sample case with a made-up policy: change it or replace it with your own."
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar"
+  },
+  {
+    "policy_text": "The office opened in 1984. To order a transcript, submit the Transcript Request Form. Each copy costs $13.",
+    "deadlines": [],
+    "fees": [
+      "$13"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Apply for graduation by April 16, 2027. Late applications are accepted until April 23, 2027 with a $47 processing fee.",
+    "deadlines": [
+      "April 16, 2027",
+      "April 23, 2027"
+    ],
+    "fees": [
+      "$47"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar"
+  },
+  {
+    "policy_text": "Registration changes are free. Submit the Petition Form through the student portal.",
+    "deadlines": [],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar"
+  },
+  {
+    "policy_text": "The standard fee is $25; expedited processing costs an additional $9.50. Requests must arrive by May 6, 2027.",
+    "deadlines": [
+      "May 6, 2027"
+    ],
+    "fees": [
+      "$25",
+      "$9.50"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Submit the enrollment verification request by 05/21/2027. Student IDs contain seven digits; no payment is required.",
+    "deadlines": [
+      "05/21/2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "registrar; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Submit the Travel Signature Request and I-20 by June 3, 2027. There is no fee.",
+    "deadlines": [
+      "June 3, 2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student"
+  },
+  {
+    "policy_text": "The application fee is $185. Submit a passport copy and the Financial Support Form.",
+    "deadlines": [],
+    "fees": [
+      "$185"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student"
+  },
+  {
+    "policy_text": "Upload the I-94 by August 17, 2027. The form number is not a date, and no fee is charged.",
+    "deadlines": [
+      "August 17, 2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Submit the Extension Request by September 2, 2027 and complete check-in by September 9, 2027. Processing costs $18.",
+    "deadlines": [
+      "September 2, 2027",
+      "September 9, 2027"
+    ],
+    "fees": [
+      "$18"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student"
+  },
+  {
+    "policy_text": "Bring your passport to the appointment. This page does not specify a deadline or a fee.",
+    "deadlines": [],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student"
+  },
+  {
+    "policy_text": "Submit by October 7, 2027. The service charge is $80, payable online. The same $80 charge appears on your receipt.",
+    "deadlines": [
+      "October 7, 2027"
+    ],
+    "fees": [
+      "$80"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "international_student; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Submit the Verification Worksheet by November 4, 2027. No processing fee is required.",
+    "deadlines": [
+      "November 4, 2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid"
+  },
+  {
+    "policy_text": "The financial aid office requires a Tax Transcript and a Dependency Review Form. No deadline is specified.",
+    "deadlines": [],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid"
+  },
+  {
+    "policy_text": "Pay the $35 processing charge by December 2, 2027. An additional late charge of $7 applies after that date.",
+    "deadlines": [
+      "December 2, 2027"
+    ],
+    "fees": [
+      "$35",
+      "$7"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Submit the appeal by February 11, 2028 and any supporting documents by February 18, 2028.",
+    "deadlines": [
+      "February 11, 2028",
+      "February 18, 2028"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid"
+  },
+  {
+    "policy_text": "The 2026-2027 application cycle uses Form A-12. The priority filing deadline is January 14, 2027.",
+    "deadlines": [
+      "January 14, 2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "The replacement check fee is $14.75. Submit a signed Replacement Check Request.",
+    "deadlines": [],
+    "fees": [
+      "$14.75"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "financial_aid"
+  },
+  {
+    "policy_text": "Return the loan device by July 15, 2027. The daily late fee is $6.",
+    "deadlines": [
+      "July 15, 2027"
+    ],
+    "fees": [
+      "$6"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it"
+  },
+  {
+    "policy_text": "Bring photo identification for a password reset. Support is free; a deadline does not apply.",
+    "deadlines": [],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it"
+  },
+  {
+    "policy_text": "Complete the Access Request Form by Nov. 12, 2027. Setup costs $32.",
+    "deadlines": [
+      "Nov. 12, 2027"
+    ],
+    "fees": [
+      "$32"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Pay the repair deposit of $45 and the service fee of $12. Submit the Repair Authorization Form.",
+    "deadlines": [],
+    "fees": [
+      "$45",
+      "$12"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it"
+  },
+  {
+    "policy_text": "System version 3.2 requires 8 GB of memory. Submit a migration request by March 19, 2027; there is no fee.",
+    "deadlines": [
+      "March 19, 2027"
+    ],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "Cancel the device reservation by April 9, 2027. Return borrowed equipment by April 12, 2027 to avoid a $17 charge.",
+    "deadlines": [
+      "April 9, 2027",
+      "April 12, 2027"
+    ],
+    "fees": [
+      "$17"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "it"
+  },
+  {
+    "policy_text": "Pay the $275 housing deposit by May 14, 2027. Submit the Housing Agreement.",
+    "deadlines": [
+      "May 14, 2027"
+    ],
+    "fees": [
+      "$275"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing"
+  },
+  {
+    "policy_text": "Residents need a Move-Out Checklist. Inspections have no stated deadline or fee in this policy.",
+    "deadlines": [],
+    "fees": [],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing"
+  },
+  {
+    "policy_text": "Submit a room change request by 06/04/2027. The transfer fee is $42.",
+    "deadlines": [
+      "06/04/2027"
+    ],
+    "fees": [
+      "$42"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "The contract cites Section 7.4. Submit the Cancellation Form by July 2, 2027. The cancellation fee is $160.",
+    "deadlines": [
+      "July 2, 2027"
+    ],
+    "fees": [
+      "$160"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing; hard: distracting numbers, exact formatting, multiple values, or repetition"
+  },
+  {
+    "policy_text": "The lost-key fee is $28. A replacement access card costs $11. Return the temporary card by August 6, 2027.",
+    "deadlines": [
+      "August 6, 2027"
+    ],
+    "fees": [
+      "$28",
+      "$11"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing"
+  },
+  {
+    "policy_text": "Pay $1,250.00 by September 16, 2027 and submit the signed Payment Plan Form by September 10, 2027.",
+    "deadlines": [
+      "September 16, 2027",
+      "September 10, 2027"
+    ],
+    "fees": [
+      "$1,250.00"
+    ],
+    "source": "Original fictional policy written for testing; not an official UW policy.",
+    "note": "housing; hard: distracting numbers, exact formatting, multiple values, or repetition"
   }
 ]
