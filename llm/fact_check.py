@@ -20,6 +20,8 @@ Output (dict):
 Raises ValueError if the LLM's answer can't be used.
 Test it: python3 llm/fact_check.py      Score it: python3 score.py fact_check
 """
+import re
+
 import ollama
 
 # This lets the file work both as "python3 llm/fact_check.py" and as "from llm.fact_check import ...".
@@ -30,13 +32,27 @@ else:
 
 STATUSES = ["supported", "unsupported"]
 
-instruction = """TODO: say who the LLM is and what it must do."""
+instruction = """Read the policy. Decide if a reader can conclude that the sentence is true from this policy."""
 
-context = """TODO: the labels, rules and facts the LLM needs."""
+context = """Supported means the policy gives enough information for this claim.
+The sentence can use synonyms, change the word order, or state just one of the things in the policy.
+Pay attention to who, when, where, how much, and exceptions. If a detail changes meaning,
+or the policy gives no evidence for it, the label is unsupported."""
 
-examples = """TODO: a few examples of input and the exact output you want."""
+examples = """Policy: Studio access is free on Fridays and Mondays.
+Sentence: On Mondays you can use the studio for free.
+Output: {"status":"supported"}
+Policy: Studio access is free on Fridays and Mondays.
+Sentence: On Sundays you can use the studio for free.
+Output: {"status":"unsupported"}
+Policy: Studio access is free on Fridays and Mondays.
+Sentence: The studio provides painting supplies.
+Output: {"status":"unsupported"}
+Policy: Visitors must leave by dusk.
+Sentence: Guests cannot stay past dusk.
+Output: {"status":"supported"}"""
 
-output_format = """TODO: the exact JSON the LLM must return."""
+output_format = """Respond with {"status":"supported"} or {"status":"unsupported"}."""
 
 
 def build_prompt(sentence, policy_text):
@@ -50,18 +66,117 @@ Output:</query>"""
     return prompt
 
 
+def check_sentence(sentence, policy_text):
+    prompt = build_prompt(sentence, policy_text)
+    attempts = 0
+    while attempts < 3:
+        output = ollama.generate(
+            model="llama3.2", prompt=prompt, format="json",
+            options={"num_predict": 500, "temperature": 0},
+        )
+        status = read_json(output.response).get("status")
+        if status in STATUSES:
+            return status
+        attempts += 1
+        prompt += '\nUse exactly one of the two allowed status labels.'
+    raise ValueError("Could not get a valid sentence status after three attempts.")
+
+
+FACT_CHECK_INSTRUCTION = (
+    "Decide if the policy supports this claim. A claim need only state one fact in the policy "
+    "and can use different words. Ignore unrelated information. Compare amounts AND their units "
+    "(per item versus total), conditions, and exceptions. Missing evidence or a changed detail "
+    "makes a claim unsupported."
+)
+
+
+def comparison_prompt(sentence, policy_text):
+    return f"Policy:\n{policy_text}\n\nClaim:\n{sentence}\n\nExplain briefly, then label the claim."
+
+
+def compare_meaning(sentence, policy_text):
+    schema = {
+        "type": "object",
+        "properties": {
+            "comparison": {"type": "string"},
+            "status": {"type": "string", "enum": list(STATUSES)},
+        },
+        "required": ["comparison", "status"],
+    }
+    prompt = comparison_prompt(sentence, policy_text)
+    attempts = 0
+    while attempts < 3:
+        output = ollama.generate(
+            model="llama3.2", system=FACT_CHECK_INSTRUCTION, prompt=prompt, format=schema,
+            options={"num_predict": 256, "temperature": 0},
+        )
+        status = read_json(output.response).get("status")
+        if status in STATUSES:
+            return status
+        attempts += 1
+        # A long comparison can use the token budget before the label is generated.
+        schema = {
+            "type": "object",
+            "properties": {"status": {"type": "string", "enum": list(STATUSES)}},
+            "required": ["status"],
+        }
+        prompt += "\nReturn only the status label in the JSON object."
+    raise ValueError("Could not get a valid status after three attempts.")
+
+
+def content_words(text):
+    stop_words = {"a", "an", "the", "at", "in", "to", "of", "for", "is", "has", "your"}
+    words = set(re.findall(r"\w+", text.casefold())) - stop_words
+    return {word.removesuffix("ing") if len(word) > 5 else word for word in words}
+
+
 def check_answer(answer, policy_text):
-    # TODO: write this function. The docstring at the top of this file is the contract.
-    # 1. Split the answer with split_sentences.
-    # 2. For each sentence: a sentence copied word for word from the policy is supported (no LLM call).
-    #    Otherwise build_prompt(sentence, policy_text), call
-    #    ollama.generate(model="llama3.2", prompt=prompt, format="json", options={"num_predict": 500}),
-    #    and read the answer with read_json. Ask for one key, status, with a word from STATUSES.
-    #    Ask again (up to 3 tries) if it is not in STATUSES, then raise ValueError.
-    # 3. The overall status is "supported" only if every sentence is supported, otherwise "needs_review".
-    # 4. Return {"status": ..., "checks": [...]}, one dict for each sentence.
-    # A helper function such as check_sentence(sentence, policy_text) keeps check_answer short.
-    raise NotImplementedError("check_answer is not written yet")
+    policy_sentences = split_sentences(policy_text)
+    checks = []
+    for sentence in split_sentences(answer):
+        status = "supported"
+        if sentence not in policy_sentences:
+            status = check_sentence(sentence, policy_text)
+            quantifier = re.search(r"\b(together|combined|in total|always|guarantees?)\b", sentence, re.I)
+            if status == "supported" and quantifier:
+                status = compare_meaning(sentence, policy_text)
+            elif status == "unsupported" and not quantifier and not re.search(r"(?<![\w-])\d", sentence):
+                terms = content_words(sentence)
+                closest = max(policy_sentences, key=lambda p: len(terms & content_words(p)), default="")
+                if terms and len(terms & content_words(closest)) >= 0.7 * len(terms):
+                    # The matching sentence guides attention. Keep all conditions and exceptions in view.
+                    evidence = f"{policy_text}\nMost relevant sentence: {closest}"
+                    status = compare_meaning(sentence, evidence)
+        checks.append({"claim": sentence, "status": status})
+    overall = "supported" if all(c["status"] == "supported" for c in checks) else "needs_review"
+    return {"status": overall, "checks": checks}
+
+
+def review_draft(question, answer, policy_text, office):
+    """Build the student reply and the fields needed by the staff history writer."""
+    checks = check_answer(answer, policy_text)["checks"]
+    supported = [item["claim"] for item in checks if item["status"] == "supported"]
+    left_out = [item["claim"] for item in checks if item["status"] == "unsupported"]
+    reply = " ".join(supported)
+    if reply and left_out:
+        # Removing the only sentence about the question leaves a true but useless reply.
+        evidence = ollama.generate(
+            model="llama3.2",
+            system=("Read the passage and answer the question using only the passage. "
+                    "If the passage does not answer the question, output UNKNOWN. "
+                    "Do not infer an answer from silence. Use a short direct quotation for any other answer."),
+            prompt=f"Passage: {reply}\nQuestion: {question}",
+            options={"temperature": 0, "num_predict": 96},
+        ).response.strip().strip('"')
+        if not evidence or evidence == "UNKNOWN" or evidence.casefold() not in reply.casefold():
+            reply = ""
+    if reply:
+        return {"decision": "answered", "reply": reply, "left_out": left_out}
+    return {
+        "decision": "human",
+        "reply": f"A staff member from the {office} office will help with your question.",
+        "left_out": left_out,
+    }
 
 
 if __name__ == "__main__":
