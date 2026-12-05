@@ -4,6 +4,16 @@ Husky Help Desk answers UW students' questions from UW office policies. A studen
 
 Every LLM call runs on your own computer using llama3.2 for consistency across teams and teammates. 
 
+To run the team’s 10 sample emails, start Ollama with `llama3.2` installed, install
+the Python dependencies with `python -m pip install -r requirements.txt`, then run:
+
+```sh
+python main.py data/test_emails.json
+```
+
+Pass another email JSON file in place of the sample path to process it. Each run
+appends its new records to `data/history.json`.
+
 ## Goals
 
 The assistant receives emails as JSON objects that look like this:

@@ -1,7 +1,32 @@
 [
-  {
-    "question": "My Duo app stopped working after I got a new phone. How can I log in to MyUW?",
-    "office": "it",
-    "note": "Sample case: change it or replace it with your own."
-  }
+  {"question": "How can I get an official record of my grades sent to graduate school?", "office": "registrar"},
+  {"question": "Where do I change my registered courses for spring quarter?", "office": "registrar"},
+  {"question": "How do I request verification that I am enrolled at UW?", "office": "registrar"},
+  {"question": "Can I withdraw from a class after the usual registration deadline?", "office": "registrar"},
+  {"question": "My financial aid is fine, but I need to correct a grade on my academic record. Who handles records?", "office": "registrar", "note": "Financial aid is mentioned, but the request concerns an academic record."},
+  {"question": "As an F-1 student, where do I request a new I-20 after changing my major?", "office": "international_student"},
+  {"question": "Who can explain the rules for working in the US after graduation on OPT?", "office": "international_student"},
+  {"question": "How do I request a signature on my DS-2019 for returning from a trip abroad?", "office": "international_student"},
+  {"question": "I have a medical issue and need ISS authorization to take fewer credits. How do I apply?", "office": "international_student", "note": "The question mentions credits, but asks for immigration authorization rather than registration."},
+  {"question": "My dorm contract is settled. Who can advise me about maintaining my F-1 status?", "office": "international_student", "note": "The dorm is background; the question asks about immigration status."},
+  {"question": "Where can I find out whether I qualify for a need-based grant?", "office": "financial_aid"},
+  {"question": "How do I correct a mistake on my WASFA application?", "office": "financial_aid"},
+  {"question": "When will my student loan be applied to my university account?", "office": "financial_aid"},
+  {"question": "What steps do I take to renew my aid package for next year?", "office": "financial_aid"},
+  {"question": "I can sign in to MyUW, but my grant has not been credited toward tuition. Who handles the aid payment?", "office": "financial_aid", "note": "MyUW and sign-in are mentioned, but there is no technical access problem."},
+  {"question": "How can I recover my forgotten UW NetID?", "office": "it"},
+  {"question": "My campus Wi-Fi will not connect on my laptop. Where can I get technical help?", "office": "it"},
+  {"question": "How do I set up two-factor authentication for my university account?", "office": "it"},
+  {"question": "The housing portal rejects my correct password; who can help me regain access?", "office": "it", "note": "Housing is mentioned, but the requested help is with account access."},
+  {"question": "My FAFSA is complete, but Duo keeps failing when I try to sign in to MyUW. Who fixes the login?", "office": "it", "note": "FAFSA is background; the actual problem is Duo sign-in."},
+  {"question": "How do I apply for a room in a UW residence hall?", "office": "housing"},
+  {"question": "What happens to my housing deposit if I cancel my residence hall application?", "office": "housing"},
+  {"question": "Where can I check the terms of my university housing agreement?", "office": "housing"},
+  {"question": "How do I request a room change in my campus dorm?", "office": "housing"},
+  {"question": "My aid has paid my tuition. How much is the prepayment for a university housing application?", "office": "housing", "note": "Aid and tuition are background; the payment being asked about is for housing."},
+  {"question": "Which campus club organizes weekend photography trips?", "office": "unknown"},
+  {"question": "Where can I get advice about choosing a career after graduation?", "office": "unknown"},
+  {"question": "Can someone recommend a dentist near the Seattle campus?", "office": "unknown"},
+  {"question": "I used my UW account to read a library article. How do I cite that article in APA style?", "office": "unknown", "note": "A UW account is mentioned, but this is a citation question rather than an IT problem."},
+  {"question": "My roommate and I live off campus. What recipe can we make with lentils?", "office": "unknown", "note": "A roommate is mentioned, but the question is about cooking, not university housing."}
 ]
