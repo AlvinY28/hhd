@@ -67,3 +67,18 @@ def get_clarifying_question(question):
                   {"role": "user", "content": question}],
     ).message.content.strip()
     return reply if reply.endswith("?") else "Which topic or service do you need help with?"
+
+
+def rank_followup_policies(reply, policies):
+    """Prefer titles named in the clarification; rarer shared words carry more weight."""
+    def words(text):
+        return {w.removesuffix("s") for w in re.findall(r"[\w-]+", text.casefold())
+                if len(w) > 2 and w not in {"the", "and", "for", "with", "from"}}
+
+    terms = words(reply)
+    titles = [words(p["title"]) for p in policies]
+    weights = {t: 1 / sum(t in title for title in titles)
+               for t in terms if any(t in title for title in titles)}
+    scores = [sum(weights[t] for t in terms & title) for title in titles]
+    highest = max(scores, default=0)
+    return [p for p, score in zip(policies, scores) if score == highest]

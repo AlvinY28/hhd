@@ -8,7 +8,7 @@ from pathlib import Path
 from filelock import FileLock
 
 from llm import utils
-from llm.clarification import get_clarifying_question
+from llm.clarification import get_clarifying_question, rank_followup_policies
 from llm.details import extract
 from llm.fact_check import review_draft
 from llm.language import to_english
@@ -34,13 +34,11 @@ CASE_TAG = re.compile(r"\[(HHD-[A-Z0-9]+)\]", re.IGNORECASE)
 def respond(message, *, email_mode=False, pending=None):
     english = to_english(message)
     question = redact(english["english_text"])["redacted_text"]
-    office = classify(question)["office"]
+    latest_question = question
     if pending:
         question = (f"Original inquiry: {pending['case_question']}\n"
                     f"Student replied: {question}")
-        # The clarification often names the office-specific topic for the first time.
-        if office == "unknown":
-            office = classify(question)["office"]
+    office = classify(question)["office"]
     office_name = OFFICE_NAMES[office]
     record = {
         "language": english["language"], "office": office, "decision": "human",
@@ -74,8 +72,16 @@ def respond(message, *, email_mode=False, pending=None):
                               staff_note="Waiting for the sender to clarify the request.")
             return record
 
-    policies = [p for p in catalog if p["office"] == office]
-    draft = draft_policy_answer(question, policies)
+    offices = {office}
+    if pending:
+        # A short follow-up often identifies a service in a different office.
+        # Compare actual policies from both routes before choosing a source.
+        offices.add(classify(latest_question)["office"])
+    policies = [p for p in catalog if p["office"] in offices]
+    candidates = rank_followup_policies(latest_question, policies) if pending else policies
+    draft = draft_policy_answer(question, candidates)
+    if draft["policy"] is None and len(candidates) < len(policies):
+        draft = draft_policy_answer(question, [p for p in policies if p not in candidates])
     policy = draft["policy"]
     if policy is None:
         return record
@@ -92,7 +98,7 @@ def respond(message, *, email_mode=False, pending=None):
             lines.append(key.replace("_", " ").capitalize() + ": " + ", ".join(values))
     lines.append(f"Source: {policy['title']}, {policy['url']}")
     record.update(
-        decision="answered", reply="\n".join(lines),
+        office=policy["office"], decision="answered", reply="\n".join(lines),
         policy={"title": policy["title"], "url": policy["url"]},
         staff_note=f"Answered from {policy['title']}. Nothing to do.",
     )
