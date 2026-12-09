@@ -34,10 +34,13 @@ CASE_TAG = re.compile(r"\[(HHD-[A-Z0-9]+)\]", re.IGNORECASE)
 def respond(message, *, email_mode=False, pending=None):
     english = to_english(message)
     question = redact(english["english_text"])["redacted_text"]
+    office = classify(question)["office"]
     if pending:
         question = (f"Original inquiry: {pending['case_question']}\n"
                     f"Student replied: {question}")
-    office = classify(question)["office"]
+        # The clarification often names the office-specific topic for the first time.
+        if office == "unknown":
+            office = classify(question)["office"]
     office_name = OFFICE_NAMES[office]
     record = {
         "language": english["language"], "office": office, "decision": "human",
