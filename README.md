@@ -14,6 +14,24 @@ python main.py data/test_emails.json
 Pass another email JSON file in place of the sample path to process it. Each run
 appends its new records to `data/history.json`.
 
+## Replying to a clarification
+
+If a student's email is ambiguous, the batch runner prints a reply subject such as
+`[HHD-…] Please clarify your question` and one follow-up question. To try the
+reply, put a second email in a JSON batch with the same sender in `email_id`,
+copy the **actual printed subject** (an email client's `Re:` prefix is fine),
+and place the additional detail in `body`. Run the same command on that file.
+Cases persist in the staff history between runs. The original request and the
+student's reply are considered together. If the request is still unclear after
+one follow-up, a staff member takes over. In this local demo, email addresses
+come from the input JSON file; no messages are sent to a mail server.
+
+Run the email clarification checks with local Ollama and its `llama3.2` model:
+
+```sh
+python -m unittest discover -s tests -v
+```
+
 ## Goals
 
 The assistant receives emails as JSON objects that look like this:

@@ -1,15 +1,21 @@
 """Run a JSON email batch with python main.py FILE, or open the interactive demo."""
 import argparse
 import json
+import re
+import uuid
 from pathlib import Path
 
+from filelock import FileLock
+
+from llm import utils
+from llm.clarification import get_clarifying_question
 from llm.details import extract
 from llm.fact_check import review_draft
 from llm.language import to_english
 from llm.privacy import redact
 from llm.reply import draft_policy_answer, request_kind
 from llm.sorter import classify
-from llm.utils import load_data, save_data
+from llm.utils import load_data
 
 
 OFFICE_NAMES = {
@@ -22,9 +28,15 @@ OFFICE_NAMES = {
 }
 
 
-def respond(message):
+CASE_TAG = re.compile(r"\[(HHD-[A-Z0-9]+)\]", re.IGNORECASE)
+
+
+def respond(message, *, email_mode=False, pending=None):
     english = to_english(message)
     question = redact(english["english_text"])["redacted_text"]
+    if pending:
+        question = (f"Original inquiry: {pending['case_question']}\n"
+                    f"Student replied: {question}")
     office = classify(question)["office"]
     office_name = OFFICE_NAMES[office]
     record = {
@@ -45,7 +57,21 @@ def respond(message):
         record["staff_note"] = f"The sender requests an individual decision. Staff at {office_name} should review the case and reply."
         return record
 
-    policies = [p for p in load_data("policies.json") if p["office"] == office]
+    catalog = load_data("policies.json")
+    if email_mode:
+        follow_up = get_clarifying_question(question)
+        if follow_up:
+            if pending:
+                record["staff_note"] = "The student replied but the request is still unclear. Please follow up."
+            else:
+                case_id = "HHD-" + uuid.uuid4().hex[:16].upper()
+                record.update(decision="clarify", reply=follow_up, case_id=case_id,
+                              reply_subject=f"[{case_id}] Please clarify your question",
+                              case_question=question,
+                              staff_note="Waiting for the sender to clarify the request.")
+            return record
+
+    policies = [p for p in catalog if p["office"] == office]
     draft = draft_policy_answer(question, policies)
     policy = draft["policy"]
     if policy is None:
@@ -80,15 +106,38 @@ def process_file(path):
         for email in emails
     ):
         raise ValueError("Expected a list of emails with time, email_id, subject and body.")
-    try:
-        history = load_data("history.json")
-    except FileNotFoundError:
-        history = []
+    history_path = utils.DATA_FOLDER / "history.json"
     for email in emails:
-        result = respond(email["subject"] + "\n" + email["body"])
-        history.append({**{k: email[k] for k in fields}, **result})
-        save_data("history.json", history)
+        # Serialize the read/resolve/append cycle, including concurrent CLI runs.
+        with FileLock(history_path.with_suffix(".lock")):
+            history = load_data("history.json") if history_path.exists() else []
+            result = respond_to_email(email, history)
+            history.append({**{k: email[k] for k in fields}, **result})
+            temp = history_path.with_suffix(".tmp")
+            temp.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            temp.replace(history_path)
+        if "reply_subject" in result:
+            print("Subject:", result["reply_subject"])
         print(result["reply"], end="\n\n", flush=True)
+
+
+def respond_to_email(email, history):
+    subject = email["subject"]
+    tag = CASE_TAG.search(subject)
+    if not tag:
+        return respond(subject + "\n" + email["body"], email_mode=True)
+
+    case_id = tag.group(1).upper()
+    sender = email["email_id"].strip().casefold()
+    pending = next((r for r in reversed(history)
+                    if r.get("case_id") == case_id and r["email_id"].strip().casefold() == sender), None)
+    if not pending or pending["decision"] != "clarify":
+        return {"language": "unknown", "office": "unknown", "decision": "human",
+                "reply": "We could not match this reply to an open request. Please send your full question in a new email.",
+                "policy": None, "left_out": [], "staff_note": "No matching open case for this sender."}
+    result = respond(email["body"], email_mode=True, pending=pending)
+    result["case_id"] = case_id
+    return result
 
 
 def main():

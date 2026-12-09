@@ -1,0 +1,69 @@
+"""Ask for a missing topic without treating gaps in policy coverage as ambiguity."""
+import json
+import re
+
+import ollama
+
+
+def extract_topic(question):
+    """Ask for a topic supported by the student's words."""
+    instruction = (
+        "Identify what the student is asking about, including non-university topics. "
+        "Copy a short phrase verbatim from the student's words naming the thing or "
+        "activity. An implied topic, generic subject line or pronoun does not count. "
+        "If the object of the question is unspecified, write UNKNOWN. "
+        "Use all the student's messages, including their latest clarification. "
+        "Return only the copied phrase or UNKNOWN."
+    )
+    examples = [
+        ("Can I renew it?", "UNKNOWN"),
+        ("Library card renewal\nCan I renew it?", "Library card"),
+        ("Where can I repair a bicycle?", "bicycle"),
+        ("Which one of the options do I pick?", "UNKNOWN"),
+        ("Where should I send it?", "UNKNOWN"),
+    ]
+    messages = [{"role": "system", "content": instruction}]
+    for message, topic in examples:
+        messages.extend([{"role": "user", "content": message},
+                         {"role": "assistant", "content": topic}])
+    messages.append({"role": "user", "content": question})
+    response = ollama.chat(model="llama3.2", messages=messages,
+                           options={"temperature": 0, "num_predict": 40})
+    topic = response.message.content.strip().strip('"').strip(".")
+    if topic and topic.upper() != "UNKNOWN" and topic.casefold() not in question.casefold():
+        # The model sometimes paraphrases. Require an actual supporting word
+        # rather than accepting a guessed topic or rejecting a valid inflection.
+        words = list(dict.fromkeys(re.findall(r"[\w-]+", question)))
+        correction = ollama.chat(
+            model="llama3.2", options={"temperature": 0},
+            messages=[{"role": "system", "content": "Select a word in the email that directly "
+                       "supports the proposed topic. Choose UNKNOWN if the topic was inferred."},
+                      {"role": "user", "content": json.dumps({"email": question, "topic": topic})}],
+            format={"type": "string", "enum": ["UNKNOWN", *words]},
+        )
+        topic = json.loads(correction.message.content)
+    return topic
+
+
+def get_clarifying_question(question):
+    """Return one follow-up when the subject and body leave the topic unspecified."""
+    topic = extract_topic(question)
+    if topic:
+        # In a selection question the thing being requested is not itself the
+        # context for selecting it. Look for a separate purpose or qualifier.
+        selection = re.search(r"\b(?:which|what)\s+" + re.escape(topic) + r"\b", question, re.I)
+        if selection:
+            remaining = question[:selection.start()] + question[selection.end():]
+            topic = extract_topic(remaining)
+    placeholders = {"it", "this", "that", "these", "those", "them", "something"}
+    has_placeholder = any(word != "IT" and word.lower() in placeholders for word in topic.split())
+    if topic and topic.upper() != "UNKNOWN" and not has_placeholder and topic.casefold() in question.casefold():
+        return None
+    reply = ollama.chat(
+        model="llama3.2", options={"temperature": 0, "num_predict": 64},
+        messages=[{"role": "system", "content":
+                   "Ask one short polite question to find out which topic or service the "
+                   "student means. Do not guess, answer, or request personal identifiers."},
+                  {"role": "user", "content": question}],
+    ).message.content.strip()
+    return reply if reply.endswith("?") else "Which topic or service do you need help with?"

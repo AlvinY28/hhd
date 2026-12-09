@@ -30,11 +30,19 @@ def request_field(instruction, prompt, key, schema):
         "type": "object", "properties": {key: schema}, "required": [key],
     }
     for _ in range(3):
-        output = ollama.generate(
-            model="llama3.2", system=instruction, prompt=prompt, format=output_format,
-            options={"temperature": 0, "num_predict": 500},
-        )
-        value = read_json(output.response).get(key)
+        options = {"temperature": 0, "num_predict": 500}
+        if key == "answer":
+            response = ollama.chat(
+                model="llama3.2", format=output_format, options=options,
+                messages=[{"role": "system", "content": instruction},
+                          {"role": "user", "content": prompt}],
+            ).message.content
+        else:
+            response = ollama.generate(
+                model="llama3.2", system=instruction, prompt=prompt,
+                format=output_format, options=options,
+            ).response
+        value = read_json(response).get(key)
         if isinstance(value, str) and value.strip():
             value = value.strip()
             if "enum" not in schema or value in schema["enum"]:
