@@ -1,2 +1,3 @@
 ollama
 filelock
+icalendar>=6,<8

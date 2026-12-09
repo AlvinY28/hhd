@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="session" content="__SESSION__" />
+    <title>Husky Help Desk · Inbox</title>
+    <link rel="stylesheet" href="/inbox.css" />
+    <script src="/inbox.js" defer></script>
+  </head>
+  <body>
+    <header><strong>Husky Help Desk</strong><span>Student inbox</span></header>
+    <main id="inbox">
+      <div class="heading">
+        <div>
+          <label for="subject">Subject</label
+          ><input id="subject" value="Quick question" maxlength="140" />
+        </div>
+        <span id="case"></span>
+      </div>
+      <section
+        id="thread"
+        aria-label="Email thread"
+        aria-live="polite"
+      ></section>
+      <form id="compose">
+        <label for="body" id="compose-label">Your email</label>
+        <div class="controls">
+          <textarea
+            id="body"
+            required
+            rows="2"
+            placeholder="Write to the help desk…"
+          ></textarea
+          ><button id="send">Send email</button>
+        </div>
+        <span id="status" role="status"></span>
+      </form>
+    </main>
+    <main id="calendar" hidden>
+      <div class="calhead">
+        <button class="link" id="back">← Email thread</button
+        ><a id="download">Download .ics</a>
+      </div>
+      <div class="calendar-layout">
+        <section>
+          <h1 id="month"></h1>
+          <div id="grid"></div>
+        </section>
+        <aside>
+          <label>Calendar event</label>
+          <h2 id="event"></h2>
+          <strong id="day"></strong>
+          <p>All day</p>
+          <hr />
+          <p id="description"></p>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

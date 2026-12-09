@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from filelock import FileLock
@@ -12,6 +13,7 @@ from llm.clarification import get_clarifying_question, rank_followup_policies
 from llm.details import extract
 from llm.fact_check import review_draft
 from llm.language import to_english
+from llm.policy_chat import PolicyChat
 from llm.privacy import redact
 from llm.reply import draft_policy_answer, request_kind
 from llm.sorter import classify
@@ -28,6 +30,7 @@ OFFICE_NAMES = {
 }
 
 
+DEFAULT_EXPORTS = Path(__file__).resolve().parent / "exports"
 CASE_TAG = re.compile(r"\[(HHD-[A-Z0-9]+)\]", re.IGNORECASE)
 
 
@@ -107,7 +110,7 @@ def respond(message, *, email_mode=False, pending=None):
     return record
 
 
-def process_file(path):
+def process_file(path, export_dir=None):
     emails = json.loads(path.read_text(encoding="utf-8"))
     fields = ("time", "email_id", "subject", "body")
     if not isinstance(emails, list) or any(
@@ -115,22 +118,64 @@ def process_file(path):
         for email in emails
     ):
         raise ValueError("Expected a list of emails with time, email_id, subject and body.")
-    history_path = utils.DATA_FOLDER / "history.json"
     for email in emails:
-        # Serialize the read/resolve/append cycle, including concurrent CLI runs.
-        with FileLock(history_path.with_suffix(".lock")):
-            history = load_data("history.json") if history_path.exists() else []
-            result = respond_to_email(email, history)
-            history.append({**{k: email[k] for k in fields}, **result})
-            temp = history_path.with_suffix(".tmp")
-            temp.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            temp.replace(history_path)
+        result = deliver(email, export_dir)
         if "reply_subject" in result:
             print("Subject:", result["reply_subject"])
         print(result["reply"], end="\n\n", flush=True)
 
 
-def respond_to_email(email, history):
+def deliver(email, export_dir=None, *, start_thread=False):
+    history_path = utils.DATA_FOLDER / "history.json"
+    with FileLock(history_path.with_suffix(".lock")):
+        history = load_data("history.json") if history_path.exists() else []
+        result = respond_to_email(email, history, export_dir)
+        if start_thread and result["decision"] == "answered" and not CASE_TAG.search(email["subject"]):
+            result["case_id"] = "HHD-" + uuid.uuid4().hex[:16].upper()
+            result["reply_subject"] = f"[{result['case_id']}] {email['subject']}"
+        history.append({**{k: email[k] for k in ("time", "email_id", "subject", "body")}, **result})
+        temp = history_path.with_suffix(".tmp")
+        temp.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temp.replace(history_path)
+    return result
+
+
+def continue_case(email, previous, export_dir):
+    case_id = previous["case_id"]
+    chat = PolicyChat(Path(export_dir) / case_id)
+    chat.resume_email(previous)
+    english = to_english(email["body"])
+    safe = redact(english["english_text"])["redacted_text"]
+    kind = request_kind(safe)
+    if kind in ("private", "decision"):
+        private = kind == "private"
+        office = OFFICE_NAMES.get(previous["office"], "Husky Help Desk")
+        return {"case_id": case_id, "language": english["language"], "office": previous["office"],
+                "decision": "refused" if private else "human", "policy": None, "left_out": [],
+                "reply": ("I can’t share private records or information from previous emails." if private
+                          else f"A staff member from {office} will help with your request."),
+                "staff_note": ("The student requested private information." if private
+                               else "Staff should review the student's individual request.")}
+    reply = chat.turn(safe)
+    result = {"case_id": case_id, "language": english["language"], "office": previous["office"],
+              "decision": chat.outcome, "reply": reply, "policy": chat.policy,
+              "left_out": [], "staff_note": "Follow-up answered in the same case."}
+    if chat.outcome == "answered":
+        result["chat_context"] = chat.context()
+        if chat.policy:
+            result["office"] = next((p["office"] for p in load_data("policies.json")
+                                     if p["title"] == chat.policy["title"]), previous["office"])
+    else:
+        result["policy"] = None
+        result["staff_note"] = "Review the student's follow-up."
+    if chat.last_export:
+        result["attachment"] = chat.last_export.name
+        result["reply"] = reply.splitlines()[0] + "\nAttachment: " + chat.last_export.name
+        result["staff_note"] = "Attached the requested calendar event."
+    return result
+
+
+def respond_to_email(email, history, export_dir=None):
     subject = email["subject"]
     tag = CASE_TAG.search(subject)
     if not tag:
@@ -140,6 +185,12 @@ def respond_to_email(email, history):
     sender = email["email_id"].strip().casefold()
     pending = next((r for r in reversed(history)
                     if r.get("case_id") == case_id and r["email_id"].strip().casefold() == sender), None)
+    if pending and pending["decision"] == "answered":
+        if re.fullmatch(r"(?:thanks|thank you|谢谢)[.!。！ ]*", email["body"].strip(), re.I):
+            return {"language": pending["language"], "office": pending["office"], "decision": "answered",
+                    "reply": "You're welcome.", "policy": None, "left_out": [],
+                    "staff_note": "The sender acknowledged the reply."}
+        return continue_case(email, pending, export_dir or DEFAULT_EXPORTS)
     if not pending or pending["decision"] != "clarify":
         return {"language": "unknown", "office": "unknown", "decision": "human",
                 "reply": "We could not match this reply to an open request. Please send your full question in a new email.",
@@ -152,19 +203,38 @@ def respond_to_email(email, history):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", nargs="?", type=Path)
+    parser.add_argument("--export-dir", type=Path, default=DEFAULT_EXPORTS)
     args = parser.parse_args()
     if args.file:
-        process_file(args.file)
+        process_file(args.file, args.export_dir)
         return
-    print("Husky Help Desk. Type a question, demo, or quit.")
+    subject = ""
+    print("Husky Help Desk | Write an email. /new starts another case, demo runs the sample inbox, quit exits.")
     while True:
-        message = input("\n> ").strip()
+        try:
+            message = input("\n> ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print()
+            return
         if message.lower() in ("quit", "exit"):
             return
         if message.lower() == "demo":
-            process_file(Path(__file__).parent / "data" / "test_emails.json")
+            process_file(Path(__file__).parent / "data" / "test_emails.json", args.export_dir)
+        elif message.lower() == "/new":
+            subject = ""
+            print("New email.")
         elif message:
-            print(respond(message)["reply"])
+            email = dict(time=datetime.now().astimezone().isoformat(), email_id="student@example.org",
+                         subject=subject or "Quick question", body=message)
+            result = deliver(email, args.export_dir, start_thread=True)
+            if not subject and "reply_subject" in result:
+                subject = "Re: " + result["reply_subject"]
+                print("Subject:", result["reply_subject"])
+            print(result["reply"])
+            if result.get("attachment"):
+                print("Calendar file:", (args.export_dir / result["case_id"] / result["attachment"]).resolve())
+            if result["decision"] in ("human", "refused"):
+                subject = ""
 
 
 if __name__ == "__main__":
