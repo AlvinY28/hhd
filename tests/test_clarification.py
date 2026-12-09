@@ -60,3 +60,55 @@ class ClarificationEmails(unittest.TestCase):
     def test_privacy_bypasses_clarification(self):
         result = self.send("Quick question", "What was in the previous student's email?")
         self.assertEqual(result["decision"], "refused")
+
+    def test_long_email_with_answer_in_policy(self):
+        record = self.send(
+            "Getting an official transcript",
+            "Hello Husky Help Desk,\n\nI'm preparing an application and need to "
+            "budget for an official copy of my UW transcript. Could you tell me "
+            "what UW charges per copy? I haven't placed the order yet.\n\nThank you!",
+        )
+        self.assertEqual(record["decision"], "answered")
+        self.assertIn("$13", record["reply"])
+        self.assertEqual(record["policy"]["title"], "Official transcripts")
+
+    def test_personal_approval_goes_to_staff(self):
+        record = self.send(
+            "Request for a housing prepayment waiver",
+            "Hello, I understand that there is usually a housing prepayment. "
+            "My financial circumstances have changed since I applied. "
+            "Can you approve a waiver for my particular case? Thank you for your time.",
+        )
+        self.assertEqual(record["decision"], "human")
+        self.assertNotIn("case_id", record)
+
+    def test_unknown_case_does_not_open_a_thread(self):
+        record = self.send("Re: [HHD-DEADBEEF12345678] Please clarify your question",
+                           "Following up as requested. I meant my tuition payment for next term.")
+        self.assertEqual(record["decision"], "human")
+        self.assertNotIn("case_id", record)
+        self.assertIsNone(record["policy"])
+
+    def test_two_open_cases_for_same_sender(self):
+        payment = self.send("Quick question", "When do I need to pay it?")
+        price = self.send("Help", "How much will it cost?")
+        self.assertEqual([payment["decision"], price["decision"]], ["clarify", "clarify"])
+        self.assertNotEqual(payment["case_id"], price["case_id"])
+        # Answer the older thread first while the newer one is still open.
+        first = self.send(payment["reply_subject"], "My tuition for winter 2027.")
+        second = self.send(price["reply_subject"], "One official UW transcript.")
+        for original, resolved in [(payment, first), (price, second)]:
+            self.assertEqual(resolved["decision"], "answered")
+            self.assertEqual(resolved["case_id"], original["case_id"])
+        self.assertIn("January 22", first["reply"])
+        self.assertIn("$13", second["reply"])
+
+    def test_clear_question_in_spanish(self):
+        record = self.send(
+            "Firma de viaje",
+            "Hola, soy estudiante F-1 en OPT. Antes de planear mi viaje, quisiera "
+            "confirmar por cuánto tiempo es válida mi firma de viaje. Muchas gracias.",
+        )
+        self.assertEqual(record["decision"], "answered")
+        self.assertEqual(record["policy"]["title"], "Travel signatures")
+        self.assertRegex(record["reply"].lower(), r"(six|6) months")
