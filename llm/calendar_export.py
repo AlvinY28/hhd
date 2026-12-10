@@ -28,6 +28,31 @@ FULL_DATE = re.compile(
 )
 
 
+# The Details footer joins values with commas, including the comma inside an
+# English date. Match only complete list items that include an explicit year.
+DEADLINE_ITEM = re.compile(
+    r"(?:^|,)\s*([A-Za-z]+\.? \d{1,2}, \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})"
+    r"(?=\s*(?:,|$))"
+)
+
+
+def email_deadline_days(reply):
+    """Read complete dates from the Details lines of a previous policy reply."""
+    days = set()
+    for line in reply.splitlines():
+        if not line.startswith("Deadlines:"):
+            continue
+        for item in DEADLINE_ITEM.findall(line.removeprefix("Deadlines:")):
+            value = item.replace("Sept.", "Sep").replace(".", "")
+            for fmt in ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%Y-%m-%d"):
+                try:
+                    days.add(datetime.strptime(value, fmt).date())
+                    break
+                except ValueError:
+                    continue
+    return days
+
+
 @dataclass(frozen=True)
 class PolicyEvent:
     title: str

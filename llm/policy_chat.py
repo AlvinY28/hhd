@@ -1,11 +1,12 @@
 """A local policy chat. Model output selects evidence; Python owns file writes."""
+from collections import Counter
 import json
 import re
 from pathlib import Path
 
 import ollama
 
-from .calendar_export import calendar_events, write_event
+from .calendar_export import calendar_events, email_deadline_days, write_event
 from .utils import load_data, split_sentences
 
 
@@ -75,8 +76,18 @@ class PolicyChat:
         elif policy:
             # Seed the chat only with approved policy material already shown in the email.
             answer = record["reply"]
-            refs = [k for k, (p, sentence) in self.facts.items()
-                    if p["title"] == policy["title"] and sentence in answer]
+            source_url = policy.get("url")
+            scoped = {k: sentence for k, (p, sentence) in self.facts.items()
+                      if p["title"] == policy["title"] and (not source_url or p["url"] == source_url)}
+            refs = [k for k, sentence in scoped.items() if sentence in answer]
+            if source_url:
+                # A paraphrase may leave only the Details footer. A day alone
+                # identifies an event only if it is unique within this source.
+                dates = email_deadline_days(answer)
+                events = {k: self.events[k] for k in scoped if k in self.events}
+                counts = Counter(event.day for event in events.values())
+                refs.extend(k for k, event in events.items()
+                            if event.day in dates and counts[event.day] == 1 and k not in refs)
             self.history = [{"role": "user", "content": "Previous topic: " + policy["title"]},
                             {"role": "assistant", "content": "\n".join(self.facts[k][1] for k in refs)
                              or policy["title"]}]
