@@ -65,14 +65,26 @@ Output:</query>"""
     return prompt
 
 
-def classify(message):
+def classify(message, *, follow_up=False):
     prompt = build_prompt(message)
+    options = {"num_predict": 500}
+    if follow_up:
+        prompt = (
+            "Route this follow-up using only the new message. Choose an office only if "
+            "the requested action has a clear, explicitly named topic. Use unknown for "
+            "references to an unspecified earlier topic, or if the responsible office "
+            "is unclear. Mentions unrelated to the requested action do not count.\n"
+            "Examples: 'Can you waive it for me?' -> unknown. "
+            "'Can you approve a waiver of my housing prepayment?' -> housing.\n\n"
+            + prompt
+        )
+        options["temperature"] = 0
     attempts = 0
 
     # Ask again if the response is not usable.
     while attempts < 3:
         output = ollama.generate(model="llama3.2", prompt=prompt, format="json",
-                                 options={"num_predict": 500})
+                                 options=options)
         answer = read_json(output.response)
         office = answer.get("office")
         urgency = answer.get("urgency")
