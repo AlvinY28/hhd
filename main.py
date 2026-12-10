@@ -151,15 +151,24 @@ def continue_case(email, previous, export_dir):
     english = to_english(email["body"])
     safe = redact(english["english_text"])["redacted_text"]
     kind = request_kind(safe)
-    if kind in ("private", "decision"):
-        private = kind == "private"
-        office = OFFICE_NAMES.get(previous["office"], "Husky Help Desk")
+    if kind == "private":
         return {"case_id": case_id, "language": english["language"], "office": previous["office"],
-                "decision": "refused" if private else "human", "policy": None, "left_out": [],
-                "reply": ("I can’t share private records or information from previous emails." if private
-                          else f"A staff member from {office} will help with your request."),
-                "staff_note": ("The student requested private information." if private
-                               else "Staff should review the student's individual request.")}
+                "decision": "refused", "policy": None, "left_out": [],
+                "reply": "I can’t share private records or information from previous emails.",
+                "staff_note": "The student requested private information."}
+    if kind == "decision":
+        office = previous["office"]
+        try:
+            proposed_office = classify(safe, follow_up=True)["office"]
+        except ValueError:
+            proposed_office = "unknown"
+        if proposed_office != "unknown":
+            office = proposed_office
+        office_name = OFFICE_NAMES.get(office, "Husky Help Desk")
+        return {"case_id": case_id, "language": english["language"], "office": office,
+                "decision": "human", "policy": None, "left_out": [],
+                "reply": f"A staff member from {office_name} will help with your request.",
+                "staff_note": f"Staff at {office_name} should review the student's individual request."}
     reply = chat.turn(safe)
     result = {"case_id": case_id, "language": english["language"], "office": previous["office"],
               "decision": chat.outcome, "reply": reply, "policy": chat.policy,
