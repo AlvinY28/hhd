@@ -37,7 +37,9 @@ Translate every sentence in the subject and body. Immigration terms such as F-1,
 Preserve all names, dates, numbers, and other important details from the original question.
 Do not add, remove, or invent any information.
 If the question is already in English, preserve the entire original text exactly, including spelling, punctuation, and capitalization.
-For non-English questions, english_text must contain an English translation, not a copy of the original non-English question."""
+For non-English questions, english_text must contain an English translation, not a copy of the original non-English question.
+Glossary: 学费, matrícula and colegiatura mean tuition (never registration). 滞纳金, 逾期费, multa por pago tardío and recargo por mora mean late fee.
+Keep a short follow-up short and literal; do not add a term, year or topic that the sender did not write."""
 
 examples = """Example 1:
 Question: ¿Cuándo vence mi I-20?
@@ -78,9 +80,37 @@ Output:</query>"""
     return prompt
 
 
+YEAR = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
+
+# (words in the original, pattern the English must then contain)
+TERMS = (
+    (re.compile(r"滞纳金|逾期费|滞纳|multa por pago tard[ií]o|recargo por mora|cargo por mora|cargo por pago tard[ií]o", re.I),
+     re.compile(r"\blate\b.{0,12}\b(?:fee|fees|charge|charges|penalty|penalties)\b|\b(?:fee|penalty)\b.{0,12}\blate\b", re.I | re.S),
+     "late fee"),
+    (re.compile(r"学费|matr[ií]cula|colegiatura", re.I),
+     re.compile(r"\btuition\b", re.I), "tuition"),
+)
+
+
+def translation_problems(text, english_text):
+    """Names what a translation got wrong. Only years and terms the sender actually wrote are checked."""
+    problems = []
+    source_years = set(YEAR.findall(text))
+    english_years = set(YEAR.findall(english_text))
+    for year in sorted(source_years - english_years):
+        problems.append(f"the year {year} must appear unchanged")
+    for year in sorted(english_years - source_years):
+        problems.append(f"the year {year} was not in the original; remove it")
+    for source, wanted, name in TERMS:
+        if source.search(text) and not wanted.search(english_text):
+            problems.append(f'the original says "{name}", which must be translated as "{name}"')
+    return problems
+
+
 def to_english(text):
     # Build the prompt using the student's question.
     prompt = build_prompt(text)
+    base_prompt = prompt
 
     # Retry up to three times if the response is invalid.
     for attempt in range(3):
@@ -118,6 +148,11 @@ def to_english(text):
                 english_text = translation.response.strip()
                 if not english_text or any(term not in english_text for term in identifiers):
                     continue
+            # Years and key terms must survive translation; otherwise ask again with the problem named.
+            problems = translation_problems(text, english_text)
+            if problems:
+                prompt = base_prompt + "\nYour previous translation was wrong: " + "; ".join(problems) + ". Translate again."
+                continue
             return {"language": language, "english_text": english_text}
 
     # Raise an error if all three attempts fail.
