@@ -292,3 +292,5 @@ textarea:focus-visible {
 #inbox:has(#thread:empty) textarea {
   min-height: 100px;
 }
+
+#new-email { margin-left: auto; }

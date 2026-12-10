@@ -5,6 +5,17 @@ import re
 import ollama
 
 
+def explicitly_unsure(reply):
+    """Recognize a standalone admission that the student cannot identify the item."""
+    text = " ".join(reply.casefold().replace("’", "'").split()).strip(" .!?")
+    return bool(re.fullmatch(
+        r"(?:sorry[, ]+)?(?:i(?:'m| am) (?:still )?(?:not sure|unsure)|"
+        r"i (?:still )?(?:don't|do not) know|no idea|not sure|i can't remember)"
+        r"(?: (?:what (?:it(?:'s| is) called|the (?:name|item) is)|which one|the name))?",
+        text,
+    ))
+
+
 def extract_topic(question):
     """Ask for a topic supported by the student's words."""
     instruction = (

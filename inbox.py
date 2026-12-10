@@ -1,5 +1,8 @@
 """Single-user local inbox. Incoming messages take the same path as a JSON email batch."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from time import monotonic
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -46,6 +49,21 @@ class Inbox(BaseHTTPRequestHandler):
             mime = "text/css" if name.endswith(".css") else "text/javascript"
             return self.send_bytes((ROOT / "web" / name).read_bytes(), mime + "; charset=utf-8")
         action, _, key = self.path[1:].partition("/")
+        if action == "result":
+            if self.headers.get("X-Inbox-Session") != self.server.token:
+                return self.send_error(403)
+            with self.server.jobs_lock:
+                job = self.server.jobs.get(key)
+            if job is None:
+                return self.json_reply({"error": "This reply has expired. Start a new email."}, 404)
+            work = job[1]
+            if not work.done():
+                return self.json_reply({"pending": True}, 202)
+            try:
+                return self.json_reply(work.result())
+            except Exception as exc:
+                self.log_error("Local processing failed: %s", type(exc).__name__)
+                return self.json_reply({"error": "The help desk could not finish. Check Ollama and try again."}, 503)
         path = self.server.attachments.get(key)
         if not path or not path.is_file() or action not in ("calendar", "download"):
             return self.send_error(404)
@@ -71,18 +89,35 @@ class Inbox(BaseHTTPRequestHandler):
                 raise ValueError("Missing subject or message")
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.json_reply({"error": "Enter a subject and a message."}, 400)
-        try:
-            result = deliver(dict(subject=subject, body=body, time=datetime.now().astimezone().isoformat(),
-                                  email_id=self.server.sender), self.server.exports, start_thread=True)
-            public = {k: result[k] for k in ("decision", "reply", "policy", "case_id", "reply_subject") if k in result}
-            if result.get("attachment"):
+        if self.headers.get("Prefer") == "respond-async":
+            server = self.server
+            with server.jobs_lock:
+                now = monotonic()
+                expired = [key for key, (started, work) in server.jobs.items()
+                           if work.done() and now - started > 600]
+                for key in expired:
+                    del server.jobs[key]
+                if len(server.jobs) >= 128:
+                    return self.json_reply({"error": "The inbox is busy. Try again in a moment."}, 429)
                 key = secrets.token_urlsafe(24)
-                self.server.attachments[key] = self.server.exports / result["case_id"] / result["attachment"]
-                public["calendar"] = key
-            self.json_reply(public)
+                server.jobs[key] = (now, server.workers.submit(process_message, server, subject, body))
+            return self.json_reply({"result_url": "/result/" + key}, 202)
+        try:
+            self.json_reply(process_message(self.server, subject, body))
         except Exception as exc:
             self.log_error("Local processing failed: %s", type(exc).__name__)
             self.json_reply({"error": "The local help desk could not finish. Check Ollama and try again."}, 503)
+
+
+def process_message(server, subject, body):
+    result = deliver(dict(subject=subject, body=body, time=datetime.now().astimezone().isoformat(),
+                          email_id=server.sender), server.exports, start_thread=True)
+    public = {k: result[k] for k in ("decision", "reply", "policy", "case_id", "reply_subject") if k in result}
+    if result.get("attachment"):
+        key = secrets.token_urlsafe(24)
+        server.attachments[key] = server.exports / result["case_id"] / result["attachment"]
+        public["calendar"] = key
+    return public
 
 
 def main():
@@ -104,6 +139,9 @@ def main():
     server.exports = (args.state_dir or ROOT) / "exports"
     server.token = secrets.token_urlsafe(24)
     server.attachments = {}
+    server.workers = ThreadPoolExecutor(max_workers=1)
+    server.jobs_lock = Lock()
+    server.jobs = {}
     url = "http://" + server.authority
     print(url, flush=True)
     if not args.no_browser:
@@ -114,6 +152,7 @@ def main():
         pass
     finally:
         server.server_close()
+        server.workers.shutdown(wait=True, cancel_futures=True)
 
 
 if __name__ == "__main__":

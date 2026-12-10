@@ -1,44 +1,51 @@
 # Husky Help Desk
 
-[![Watch the 51-second student walkthrough](docs/demo-preview.jpg)](docs/husky-help-desk.mp4)
+[![Watch the student inbox demonstration](docs/demo-preview.jpg)](docs/husky-help-desk.mp4)
 
-A student can email “When do I need to pay it?”, clarify that they mean winter tuition, ask when the late fee starts, and save the payment deadline from the same thread. Husky Help Desk runs locally against the policy excerpts supplied with the course. The inbox simulates email delivery on one computer.
+**[Watch the 62-second demo](docs/husky-help-desk.mp4)** · English narration and captions · [Download the MP4](docs/husky-help-desk.mp4?raw=true)
 
-## Open the inbox
+Students email a campus help desk with questions about fees, deadlines and university services. A clear question gets an answer with a link to the relevant policy. If the student leaves out a detail, they can reply in the same email thread, ask a follow-up and save a deadline as a calendar event. The inbox runs locally and uses the policy excerpts included with this course project.
 
-Install Python 3.10 or later and Ollama with the `llama3.2` model. On a Mac, double-click **Run HHD.command**. On another platform, activate a Python virtual environment and run:
+## Run it
+
+Install **Python 3.10 or later** and [Ollama](https://ollama.com/download). Start Ollama, open a terminal in the folder containing this README and run:
 
 ```sh
-ollama pull llama3.2
-python -m pip install -r requirements.txt
-python inbox.py
+python3 run.py
 ```
 
-The browser opens a local inbox. Send your email and reply below the answer. A case number at the top stays with the conversation. Reload to start a fresh email. To run with a fictional address and a separate local history, use `python inbox.py --sender maya@example.org --state-dir trial`.
+On Windows, use `py -3 run.py`. On first launch, the script creates a Python environment, installs the project dependencies and downloads `llama3.2` if needed. The browser opens to your local inbox. The terminal also prints the address. Keep the terminal open while using the inbox. Click **New email** for another case. Each run uses the local `.hhd-state/` folder for mail history and exports. Use `python3 run.py demo --state-dir trial` for a separate inbox.
 
-## Try one conversation
+## Two things to try
 
-| Write this in the inbox | What to look for |
+| In the student inbox | What happens |
 | --- | --- |
-| When do I need to pay it? | The help desk asks which payment you mean. |
-| My tuition for winter 2027. | The project policy places the deadline on January 22. The source is linked. |
-| What about the late fee? | The same thread gives January 25 as the start of the fee. |
-| Save the tuition deadline, please. | The attachment contains **Pay winter tuition**, January 22. Select **Open in calendar** to inspect it, then **Download .ics** to import it into your own calendar. |
+| Set the subject to **Official transcript** and ask “How much does one official UW transcript cost?” | The first reply says **$13 per copy** and links to *Official transcripts*. |
+| Click **New email**. Leave the subject as **Quick question** and ask “When do I need to pay it?” | The help desk asks which payment you mean. |
+| Reply “My tuition for winter 2027.” | The same case shows the project policy and a **January 22, 2027** deadline. |
+| Ask “What about the late fee?” | The reply gives **January 25, 2027**, when the late fee starts. |
+| Say “Save the tuition deadline, please.” Then select **Open in calendar**. | The file preview shows one all-day event, **Pay winter tuition**, on **Friday, January 22**. **Download .ics** lets you import it into a calendar app. |
 
-When the latest answer mentions one date, “save that date” refers to that answer. When a request could refer to multiple dates, the help desk offers numbered choices. Each exported file contains one all-day event, its policy sentence, and its source. Importing the file into a personal calendar is a separate user action.
+A request such as “save that date” uses the most recent answer when it identifies one event. When the request leaves multiple choices open, the student can pick one. Each calendar file includes the relevant policy text and a source link.
 
-## How email is handled
+## What happens to each email
 
-The help desk translates incoming questions as needed, masks identifying details before routing, selects the relevant office, and checks its proposed answer against the policy. Replies highlight dates and fees when available. Requests for individual decisions go to staff. Requests for other students’ private information are refused.
+The desk translates incoming questions when needed, masks personal details in the text used for routing, selects an office, and checks the proposed reply against published course policy excerpts. Dates and fees appear beside the answer. Individual approvals go to staff: a request for a housing prepayment waiver, for example, gets a referral to Housing & Food Services. Requests for another student’s private records receive a refusal.
 
-For an email with an unclear subject and body, the help desk asks for clarification once. If the student's next reply still leaves the question unresolved, a person can take over. Case-linked follow-ups match both the case number and the sender address supplied in the local inbox. Chat context is built from public policy evidence already supplied to the student. Each email and its outcome are also logged for staff in `data/history.json`, or in the chosen state directory.
+A case number connects replies from the same sender. Staff can inspect the local history in the selected state directory to see the original message, outcome, office and staff note. Use fictional messages in this classroom simulator. The inbox simulates delivery locally, and calendar import happens only when the student chooses it in their calendar app.
 
-## Other ways to use the same workflow
+## Demo chapters
 
-- Run `python main.py` for a text inbox. Reply at the prompt to continue the current case, enter `/new` to start another, or `quit` to exit.
-- Run `python main.py data/test_emails.json` for a batch. Each input has a time, sender address in `email_id`, subject, and body. To continue a case in a later batch, send from the same address and keep the bracketed case number in the reply subject.
-- Run `python main.py incoming.json --export-dir exports` to choose where calendar attachments are saved. Each case gets a separate folder.
+| Time | On screen |
+| --- | --- |
+| 0:00 | A new email gets a policy answer and price in one reply. |
+| 0:11 | A request for an individual waiver and a request for private records receive different responses. |
+| 0:21 | An unclear payment question becomes a tuition question in the same case. |
+| 0:38 | “What about the late fee?” uses the earlier email for context. |
+| 0:48 | The student requests the tuition date and opens the exported event. |
 
-## Check the project
+## Run the checks or use a batch
 
-With Ollama running, use `HHD_LIVE=1 python -m unittest discover -s tests -v` on macOS/Linux. The tests exercise email clarification, sender isolation, separate cases from the same sender, follow-up questions, calendar choices, and the exported file's actual date and title. The sample inbox includes policy answers, staff referrals, and a privacy refusal. [Sample email inputs and replies](docs/email-test-results.md).
+- `python3 run.py smoke` checks policy dates and calendar file round trips. It only needs the Python dependencies.
+- `python3 run.py test` runs the full test suite, including real Ollama conversations in English and Chinese.
+- With the virtual environment active, `python main.py` starts the text inbox. `python main.py data/test_emails.json --export-dir exports` processes a sample email batch and appends outcomes to local history. Each item has a time, sender, subject and body. [Sample inputs and replies](docs/email-test-results.md)

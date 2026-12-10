@@ -9,7 +9,7 @@ from pathlib import Path
 from filelock import FileLock
 
 from llm import utils
-from llm.clarification import get_clarifying_question, rank_followup_policies
+from llm.clarification import explicitly_unsure, get_clarifying_question, rank_followup_policies
 from llm.details import extract
 from llm.fact_check import review_draft
 from llm.language import to_english
@@ -59,6 +59,10 @@ def respond(message, *, email_mode=False, pending=None):
         return record
     if kind == "decision":
         record["staff_note"] = f"The sender requests an individual decision. Staff at {office_name} should review the case and reply."
+        return record
+
+    if pending and explicitly_unsure(latest_question):
+        record["staff_note"] = "The student still cannot identify the topic. Staff should follow up."
         return record
 
     catalog = load_data("policies.json")

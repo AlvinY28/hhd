@@ -1,5 +1,6 @@
 const el = (id) => document.getElementById(id);
 let replySubject = "";
+el("new-email").onclick = () => window.location.reload();
 function message(who, text, policy, attachment) {
   const card = document.createElement("article"),
     author = document.createElement("strong"),
@@ -43,22 +44,32 @@ el("compose").onsubmit = async (event) => {
     subject = replySubject || el("subject").value.trim();
   if (!text || !subject) return;
   el("send").disabled = true;
+  el("new-email").disabled = true;
   el("body").disabled = true;
   el("subject").readOnly = true;
   const mine = message("You", text);
   el("body").value = "";
   el("status").textContent = "Waiting for the help desk…";
   try {
-    const resp = await fetch("/message", {
+    const session = document.querySelector('meta[name="session"]').content;
+    let resp = await fetch("/message", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Inbox-Session": document.querySelector('meta[name="session"]')
-          .content,
+        "X-Inbox-Session": session,
+        Prefer: "respond-async",
       },
       body: JSON.stringify({ subject, body: text }),
     });
-    const result = await resp.json();
+    let result = await resp.json();
+    if (resp.status === 202) {
+      const resultUrl = result.result_url;
+      while (resp.status === 202) {
+        await new Promise((resolve) => setTimeout(resolve, 550));
+        resp = await fetch(resultUrl, { headers: { "X-Inbox-Session": session } });
+        result = await resp.json();
+      }
+    }
     if (!resp.ok) throw Error(result.error);
     if (result.case_id) {
       el("case").textContent = "Case " + result.case_id;
@@ -67,6 +78,7 @@ el("compose").onsubmit = async (event) => {
       el("compose-label").textContent = "Reply in this thread";
     }
     message("Husky Help Desk", result.reply, result.policy, result.calendar);
+    el("new-email").hidden = false;
     if (["refused", "human"].includes(result.decision)) {
       el("compose").hidden = true;
     }
@@ -79,6 +91,7 @@ el("compose").onsubmit = async (event) => {
   } finally {
     el("body").disabled = false;
     el("send").disabled = false;
+    el("new-email").disabled = false;
     el("body").focus();
   }
 };
