@@ -1,51 +1,55 @@
 # Husky Help Desk
 
-[![Watch the student inbox demonstration](docs/demo-preview.jpg)](docs/husky-help-desk.mp4)
+Students can email the desk about a UW fee, a deadline, or a campus service. A reply links to the policy it used. Students can keep asking questions in the same thread and save a deadline to their calendar. When a decision needs a person, staff can see which office should take it and how the case got there.
 
-**[Watch the 62-second demo](docs/husky-help-desk.mp4)** · English narration and captions · [Download the MP4](docs/husky-help-desk.mp4?raw=true)
+[![Watch the Husky Help Desk walkthrough: from the student inbox to the staff queue](docs/demo-preview.jpg)](https://raw.githubusercontent.com/AlvinY28/hhd/refs/heads/phase3/threaded-policy-calendar/docs/husky-help-desk.mp4)
 
-Students email a campus help desk with questions about fees, deadlines and university services. A clear question gets an answer with a link to the relevant policy. If the student leaves out a detail, they can reply in the same email thread, ask a follow-up and save a deadline as a calendar event. The inbox runs locally and uses the policy excerpts included with this course project.
+**2 min 27 sec** · English narration and captions · [Open the MP4](https://raw.githubusercontent.com/AlvinY28/hhd/refs/heads/phase3/threaded-policy-calendar/docs/husky-help-desk.mp4) · [Watch in GitHub](https://github.com/user-attachments/assets/f7b3e5b7-be34-464a-9dab-01c5e774f518)
 
-## Run it
+## Open the two desks
 
-Install **Python 3.10 or later** and [Ollama](https://ollama.com/download). Start Ollama, open a terminal in the folder containing this README and run:
+Install Python 3.10 or newer and [Ollama](https://ollama.com/download). Open Ollama, open a terminal in this repository, and run:
 
 ```sh
 python3 run.py
 ```
 
-On Windows, use `py -3 run.py`. On first launch, the script creates a Python environment, installs the project dependencies and downloads `llama3.2` if needed. The browser opens to your local inbox. The terminal also prints the address. Keep the terminal open while using the inbox. Click **New email** for another case. Each run uses the local `.hhd-state/` folder for mail history and exports. Use `python3 run.py demo --state-dir trial` for a separate inbox.
+The first launch installs the Python dependencies and downloads `llama3.2` if needed. The student inbox opens in your browser. Leave that terminal running. In a **second terminal**, from the same folder, open the staff inbox:
 
-## Two things to try
+```sh
+python3 run.py staff
+```
 
-| In the student inbox | What happens |
-| --- | --- |
-| Set the subject to **Official transcript** and ask “How much does one official UW transcript cost?” | The first reply says **$13 per copy** and links to *Official transcripts*. |
-| Click **New email**. Leave the subject as **Quick question** and ask “When do I need to pay it?” | The help desk asks which payment you mean. |
-| Reply “My tuition for winter 2027.” | The same case shows the project policy and a **January 22, 2027** deadline. |
-| Ask “What about the late fee?” | The reply gives **January 25, 2027**, when the late fee starts. |
-| Say “Save the tuition deadline, please.” Then select **Open in calendar**. | The file preview shows one all-day event, **Pay winter tuition**, on **Friday, January 22**. **Download .ics** lets you import it into a calendar app. |
+On Windows, replace `python3` with `py -3`. On macOS you can also double-click **Run HHD.command** to launch the student inbox. Each command prints its local address. Both desks read the same `.hhd-state` directory. To try an empty inbox, pass the same new `--state-dir` to both commands. The staff desk is a separate, read-only local service. Use fictional student messages in this course prototype; the underlying history file contains the original emails. The replies use the policy excerpts bundled with the project.
 
-A request such as “save that date” uses the most recent answer when it identifies one event. When the request leaves multiple choices open, the student can pick one. Each calendar file includes the relevant policy text and a source link.
+## From one question to a calendar event
 
-## What happens to each email
+1. For a quick policy lookup, send “How much does one official UW transcript cost?” The desk replies **$13 per copy** and links to the transcript policy.
+2. Choose **New email**. Ask “When do I need to pay it?” The desk asks which payment you mean. Reply “My tuition for winter 2027.” The answer gives **January 22** and a policy source. A follow-up such as “那滞纳金呢？” keeps the same term and case number. The late fee starts **January 25**.
+3. Ask “Please give me both dates: when is my tuition due and on what date does its late payment fee start?” Then say **“Save that date, please.”** With two dates in the last answer, the desk lists both. Type **1**, open the calendar attachment and select **Download .ics**. It contains one all-day event, *Pay winter tuition*, on **January 22, 2027**.
+4. Go back to the thread. Type **`/save`**, then **2**. This creates a separate attachment for the event, *Late tuition fee starts*, on **January 25**. Enter **0** to cancel a menu. If you know which event you want, “Save the tuition deadline, please” goes straight to the tuition attachment. The preview lets you check the date before importing it into your own calendar.
 
-The desk translates incoming questions when needed, masks personal details in the text used for routing, selects an office, and checks the proposed reply against published course policy excerpts. Dates and fees appear beside the answer. Individual approvals go to staff: a request for a housing prepayment waiver, for example, gets a referral to Housing & Food Services. Requests for another student’s private records receive a refusal.
+## What staff see
 
-A case number connects replies from the same sender. Staff can inspect the local history in the selected state directory to see the original message, outcome, office and staff note. Use fictional messages in this classroom simulator. The inbox simulates delivery locally, and calendar import happens only when the student chooses it in their calendar app.
+Try “Can you approve a waiver of my housing prepayment?” in the tuition thread. The case number stays the same and the referral goes to **Housing & Food Services**. A waiver request that leaves the office implicit stays with the office handling the case. If a student still cannot identify the topic after a clarification, a staff member takes over. Requests for another student's correspondence receive a privacy refusal.
 
-## Demo chapters
+Open the staff desk and choose **Refresh**. Filter the case queue to **Needs staff review**, then select the housing referral. Its history shows when the desk requested clarification, answered a policy question, attached a calendar event, or sent the case to an office. The staff view shows the case reference, decisions, and office; the original message bodies and sender addresses stay out of this screen. The privacy filter also masks identifiers in text prepared for internal processing while preserving surrounding words and dates.
+
+## Walkthrough chapters
 
 | Time | On screen |
 | --- | --- |
-| 0:00 | A new email gets a policy answer and price in one reply. |
-| 0:11 | A request for an individual waiver and a request for private records receive different responses. |
-| 0:21 | An unclear payment question becomes a tuition question in the same case. |
-| 0:38 | “What about the late fee?” uses the earlier email for context. |
-| 0:48 | The student requests the tuition date and opens the exported event. |
+| 0:00 | A clear email gets the price and a link to the policy. |
+| 0:16 | A student clarifies the term in Chinese and asks about a late fee. |
+| 0:51 | “Save that date, please.” offers two choices. The first attachment opens on January 22. |
+| 1:10 | The /save command opens the second event on January 25. |
+| 1:27 | A named request goes straight to the tuition date. |
+| 1:35 | Individual waivers and unresolved requests go to staff. |
+| 1:54 | The desk handles a records request and masks a sample email address. |
+| 2:08 | Staff filter real cases and trace the housing referral. |
 
-## Run the checks or use a batch
+## Other ways to run it
 
-- `python3 run.py smoke` checks policy dates and calendar file round trips. It only needs the Python dependencies.
-- `python3 run.py test` runs the full test suite, including real Ollama conversations in English and Chinese.
-- With the virtual environment active, `python main.py` starts the text inbox. `python main.py data/test_emails.json --export-dir exports` processes a sample email batch and appends outcomes to local history. Each item has a time, sender, subject and body. [Sample inputs and replies](docs/email-test-results.md)
+- `python3 run.py smoke` runs the calendar checks using the Python dependencies.
+- `python3 run.py test` runs the full suite, including live Ollama conversations. Student-facing model replies use `ollama.chat()`. Internal tasks such as translation and routing can use `ollama.generate()`.
+- With the virtual environment active, run `python main.py` for the text inbox, or `python main.py data/test_emails.json --export-dir exports` for the sample email batch. [Sample inputs and replies](docs/email-test-results.md)
