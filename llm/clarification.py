@@ -22,7 +22,8 @@ def extract_topic(question):
         "Identify what the student is asking about, including non-university topics. "
         "Copy a short phrase verbatim from the student's words naming the thing or "
         "activity. An implied topic, generic subject line or pronoun does not count. "
-        "If the object of the question is unspecified, write UNKNOWN. "
+        "Name the service or item, not the attribute the student wants to learn "
+        "(such as its price, timing, or location). If no item is named, write UNKNOWN. "
         "Use all the student's messages, including their latest clarification. "
         "Return only the copied phrase or UNKNOWN."
     )

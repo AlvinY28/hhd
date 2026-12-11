@@ -108,9 +108,18 @@ class PolicyChat:
         return json.loads(result.message.content)["selections"]
 
     def event_preference(self, request):
-        """Resolve an explicit event description only among dates already shown."""
+        """Resolve a named event against the current public policy."""
+        if not self.policy:
+            return []
+        candidates = [
+            key for key in self.events
+            if self.facts[key][0]["title"] == self.policy["title"]
+            and self.facts[key][0]["url"] == self.policy["url"]
+        ]
+        if not candidates:
+            return []
         items = "\n".join(f"{key}: {self.events[key].title} — {self.events[key].evidence}"
-                          for key in self.available)
+                          for key in candidates)
         answer = ollama.chat(
             model="llama3.2", options={"temperature": 0, "num_predict": 50},
             messages=[
@@ -120,14 +129,16 @@ class PolicyChat:
                 {"role": "user", "content": request},
             ],
             format={"type": "object", "properties": {"event": {
-                "type": "string", "enum": ["none", *self.available]}}, "required": ["event"]},
+                "type": "string", "enum": ["none", *candidates]}}, "required": ["event"]},
         )
         key = json.loads(answer.message.content)["event"]
-        return [key] if key in self.available else []
+        return [key] if key in candidates else []
 
     def export(self, key):
         event = self.events[key]
         self.last_export = write_event(event, self.export_dir)
+        if key not in self.available:
+            self.available.append(key)
         self.latest_events = [key]
         self.pending = []
         return self.say(
@@ -136,13 +147,12 @@ class PolicyChat:
         )
 
     def save_request(self, message):
-        if self.available:
-            if CONTEXTUAL_SAVE.fullmatch(message):
-                candidates = self.latest_events
-            else:
-                candidates = self.event_preference(message)
-            if len(candidates) == 1:
-                return self.export(candidates[0])
+        if CONTEXTUAL_SAVE.fullmatch(message):
+            candidates = self.latest_events
+        else:
+            candidates = self.event_preference(message)
+        if len(candidates) == 1:
+            return self.export(candidates[0])
         return self.offer_save()
 
     def offer_save(self):
@@ -190,12 +200,14 @@ class PolicyChat:
         if action == "clarify":
             self.outcome = "human"
             self.available = []
+            self.policy = None
             return self.say("I could not match this to a specific policy. Which UW topic or term do you mean? For other requests, contact the relevant office.",
                             "我没找到对应的政策。你想问哪项 UW 事务、哪个学期？其他请求请联系相应办公室。")
         if action != "answer" or not refs:
             self.outcome = "refused" if action == "refuse" else "human"
             self.available = []
             self.history = []
+            self.policy = None
             if action == "refuse":
                 return self.say("I can't share private records or previous emails.",
                                 "我不能提供他人的私人记录或历史邮件。")
