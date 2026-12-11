@@ -32,3 +32,31 @@ class MailToCalendar(TestCase):
                 self.assertEqual(ev.decoded("dtstart").isoformat(), "2027-01-22")
                 self.assertEqual(ev.decoded("dtend").isoformat(), "2027-01-23")
                 self.assertEqual(len(utils.load_data("history.json")), 5)
+
+    def test_cost_question_followed_by_named_tuition_export(self):
+        messages = [
+            "How much will it cost?",
+            "My tuition for winter 2027.",
+            "What about the late fee?",
+            "Save the tuition deadline, please.",
+        ]
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "policies.json").write_text(json.dumps(utils.load_data("policies.json")))
+            subject = "Student inquiry"
+            with patch.object(utils, "DATA_FOLDER", root):
+                for index, body in enumerate(messages):
+                    result = main.deliver(
+                        dict(time="12:00", email_id="student@example.org", subject=subject, body=body),
+                        root / "exports", start_thread=True,
+                    )
+                    if index == 0:
+                        self.assertEqual(result["decision"], "clarify")
+                        case_id = result["case_id"]
+                        subject = "Re: " + result["reply_subject"]
+                    self.assertEqual(result["case_id"], case_id)
+            path = root / "exports" / case_id / result["attachment"]
+            event, = Calendar.from_ical(path.read_bytes()).walk("VEVENT")
+            self.assertEqual(event.decoded("dtstart").isoformat(), "2027-01-22")
+            self.assertEqual(str(event["summary"]), "Pay winter tuition")
+            self.assertEqual(event.decoded("dtend").isoformat(), "2027-01-23")

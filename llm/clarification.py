@@ -22,7 +22,8 @@ def extract_topic(question):
         "Identify what the student is asking about, including non-university topics. "
         "Copy a short phrase verbatim from the student's words naming the thing or "
         "activity. An implied topic, generic subject line or pronoun does not count. "
-        "If the object of the question is unspecified, write UNKNOWN. "
+        "Name the service or item, not the attribute the student wants to learn "
+        "(such as its price, timing, or location). If no item is named, write UNKNOWN. "
         "Use all the student's messages, including their latest clarification. "
         "Return only the copied phrase or UNKNOWN."
     )
@@ -58,7 +59,11 @@ def extract_topic(question):
 
 def get_clarifying_question(question):
     """Return one follow-up when the subject and body leave the topic unspecified."""
-    topic = extract_topic(question)
+    # A demonstrative plus a generic noun points back to a topic just like "it".
+    # Keep any named service elsewhere in the subject or body for the model.
+    topic_input = re.sub(r"\b(?:this|that)\s+(?:amount|payment|fee|item|thing|issue|request)\b",
+                         "it", question, flags=re.I)
+    topic = extract_topic(topic_input)
     if topic:
         # In a selection question the thing being requested is not itself the
         # context for selecting it. Look for a separate purpose or qualifier.

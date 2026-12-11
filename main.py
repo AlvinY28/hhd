@@ -149,7 +149,8 @@ def continue_case(email, previous, export_dir):
     chat = PolicyChat(Path(export_dir) / case_id)
     chat.resume_email(previous)
     english = to_english(email["body"])
-    safe = redact(english["english_text"])["redacted_text"]
+    screened = redact(english["english_text"])
+    safe = screened["redacted_text"]
     kind = request_kind(safe)
     if kind == "private":
         return {"case_id": case_id, "language": english["language"], "office": previous["office"],
@@ -169,6 +170,10 @@ def continue_case(email, previous, export_dir):
                 "decision": "human", "policy": None, "left_out": [],
                 "reply": f"A staff member from {office_name} will help with your request.",
                 "staff_note": f"Staff at {office_name} should review the student's individual request."}
+    # The policy chat supports Chinese directly. Preserve the original follow-up
+    # and calendar intent when the English privacy pass found no identifiers.
+    if english["language"].casefold() in {"chinese", "mandarin", "mandarin chinese"} and not screened["items_hidden"]:
+        safe = redact(email["body"])["redacted_text"]
     reply = chat.turn(safe)
     result = {"case_id": case_id, "language": english["language"], "office": previous["office"],
               "decision": chat.outcome, "reply": reply, "policy": chat.policy,
