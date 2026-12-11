@@ -112,6 +112,33 @@ def clean_word(word): #Removes punctuation from the start and end of a word.
     return word.strip(" ,;:!?.\"'()[]<>{}/#*")
 
 
+def is_word_char(char): #True for an English letter or a digit. Chinese characters and punctuation are not word characters, so "联系maya@example.org" still has a boundary before "maya".
+    return char.isascii() and char.isalnum()
+
+
+def is_email_char(char): #True for a character that can be in an email address, such as letters, digits, ".", "_", "%", "+" and "-".
+    return char.isascii() and (char.isalnum() or char in "._%+-")
+
+
+def emails_in(word): #Finds every email address inside a word, even with no space around it: "请联系maya@example.org，学费" -> ["maya@example.org"].
+    emails = []
+    at = word.find("@")
+    while at != -1:
+        start = at
+        while start > 0 and is_email_char(word[start - 1]):
+            start = start - 1
+        end = at + 1
+        while end < len(word) and is_email_char(word[end]):
+            end = end + 1
+        email = word[start:end].strip(".")   # "maya@example.org." -> "maya@example.org"
+        if "@" in email:
+            name, domain = email.split("@", 1)
+            if name != "" and "." in domain and not domain.endswith("."):
+                emails.append(email)
+        at = word.find("@", at + 1)
+    return emails
+
+
 def to_list(value): #Makes the LLM's value a list of strings: "a" -> ["a"], None -> [], [{"name": "a"}] -> ["a"].
     if value is None:
         return []
@@ -204,8 +231,10 @@ def find_with_code(text): #Finds emails, phone numbers and student numbers with 
     words = text.split()
     for number in range(len(words)):
         word = clean_word(words[number])
-        if "@" in word and "." in word.split("@")[-1]:
-            found["emails"].append(word)
+        emails = emails_in(word)
+        if len(emails) > 0:
+            for email in emails:
+                found["emails"].append(email)
         elif is_phone(word):
             # "(206) 555-0142": add the area code in brackets that comes before it.
             before = ""
@@ -281,7 +310,7 @@ def should_hide(item, key, text, uw_terms): #True if the item is a real personal
     if len(item) < 2 or item not in text:
         return False
     if key == "emails":
-        return "@" in item
+        return emails_in(item) == [item]   # only the address itself, never the Chinese text around it
     if key == "student_numbers":
         return item.isdigit() and len(item) == 7
     if key == "phones":
@@ -310,8 +339,8 @@ def replace_item(text, item, placeholder): #Replaces each whole-word use of item
     start = text.find(item)
     while start != -1:
         end = start + len(item)
-        before_ok = start == 0 or not text[start - 1].isalnum()
-        after_ok = end == len(text) or not text[end].isalnum()
+        before_ok = start == 0 or not is_word_char(text[start - 1])
+        after_ok = end == len(text) or not is_word_char(text[end])
         if before_ok and after_ok:
             text = text[:start] + placeholder + text[end:]
             count = count + 1
@@ -342,8 +371,12 @@ def redact(text):
             item = clean_word(item)
             if key == "names":
                 item = strip_title(item)
-            if should_hide(item, key, text, UW_TERMS + llm_terms):
-                to_hide.append([item, PLACEHOLDERS[key]])
+            candidates = [item]
+            if key == "emails":
+                candidates = emails_in(item)   # the LLM may copy Chinese text next to the address
+            for candidate in candidates:
+                if should_hide(candidate, key, text, UW_TERMS + llm_terms):
+                    to_hide.append([candidate, PLACEHOLDERS[key]])
         for item in code_lists[key]:
             if should_hide(item, key, text, UW_TERMS):
                 to_hide.append([item, PLACEHOLDERS[key]])
