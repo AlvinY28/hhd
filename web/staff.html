@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="session" content="__SESSION__" />
+  <title>Staff inbox · Husky Help Desk</title>
+  <link rel="stylesheet" href="/staff.css" />
+  <script src="/staff.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <b class="brand"><i class="brand-mark" aria-hidden="true"></i>Husky Help Desk</b>
+      <span class="workspace">Staff workspace</span>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>Staff inbox</h1><p>Review office referrals and follow a case from its first decision.</p></div>
+      <button type="button" id="refresh" class="quiet-button"><span aria-hidden="true">↻</span> Refresh</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div class="inbox-layout">
+      <section class="queue" aria-labelledby="queue-title">
+        <div class="queue-head"><h2 id="queue-title" tabindex="-1">Case queue</h2><span id="case-count" aria-live="polite"></span></div>
+        <div class="filter-row">
+          <label for="filter">Show</label>
+          <select id="filter" disabled>
+            <option value="all">All cases</option>
+            <option value="human">Needs staff review</option>
+            <option value="clarify">Awaiting student</option>
+            <option value="answered">Answered</option>
+            <option value="refused">Privacy refusal</option>
+          </select>
+        </div>
+        <ul id="case-list" aria-label="Cases, most recently updated first"></ul>
+        <div id="list-empty" hidden></div>
+      </section>
+      <section id="case-detail" aria-labelledby="empty-title">
+        <div id="detail-empty"><h2 id="empty-title">Case details</h2><p id="empty-copy">Loading cases…</p></div>
+        <article id="detail-content" hidden>
+          <div class="detail-head">
+            <span class="eyebrow" id="case-reference"></span>
+            <h2 id="detail-title" tabindex="-1"></h2>
+            <dl class="details-meta">
+              <div><dt>Status</dt><dd id="detail-status"></dd></div>
+              <div><dt>Office</dt><dd id="detail-office"></dd></div>
+            </dl>
+          </div>
+          <section class="history-panel" aria-labelledby="history-title">
+            <h3 id="history-title">Case history</h3>
+            <ol id="timeline"></ol>
+          </section>
+        </article>
+        <a class="back-link" href="#queue-title" hidden>↑ Case queue</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

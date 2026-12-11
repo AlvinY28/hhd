@@ -55,7 +55,8 @@ def ensure_model():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("demo", "smoke", "test"), default="demo", nargs="?")
+    parser.add_argument("mode", choices=("demo", "staff", "smoke", "test"), default="demo", nargs="?")
+    parser.add_argument("--port", type=int, help="Local listener port for demo or staff")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--state-dir", type=Path, default=ROOT / ".hhd-state")
     args = parser.parse_args()
@@ -66,14 +67,18 @@ def main():
         loader = ("import unittest; s=unittest.TestLoader().discover('tests',pattern='test_calendar.py'); "
                   "assert s.countTestCases()>0; raise SystemExit(not unittest.TextTestRunner(verbosity=2).run(s).wasSuccessful())")
         cmd = [python, "-c", loader]
+    elif args.mode in ("demo", "staff"):
+        if args.mode == "demo":
+            ensure_model()
+        port = args.port if args.port is not None else (8766 if args.mode == "staff" else 0)
+        cmd = [python, "inbox.py", "--port", str(port), "--state-dir", str(args.state_dir.resolve())]
+        if args.mode == "staff":
+            cmd.append("--staff")
+        if args.no_browser:
+            cmd.append("--no-browser")
     else:
         ensure_model()
-        if args.mode == "demo":
-            cmd = [python, "inbox.py", "--port", "0", "--state-dir", str(args.state_dir.resolve())]
-            if args.no_browser:
-                cmd.append("--no-browser")
-        else:
-            cmd = [python, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        cmd = [python, "-m", "unittest", "discover", "-s", "tests", "-v"]
     env = os.environ.copy()
     env["HHD_LIVE"] = "1"
     env["OLLAMA_HOST"] = "http://127.0.0.1:11434"

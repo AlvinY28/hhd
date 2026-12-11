@@ -1,5 +1,12 @@
 const el = (id) => document.getElementById(id);
 let replySubject = "";
+let calendarTrigger = null;
+
+function showThread(active) {
+  el("inbox").classList.toggle("is-thread", active);
+  el("thread").hidden = !active;
+  el("letter-title").textContent = active ? "Email thread" : "New email";
+}
 el("new-email").onclick = () => window.location.reload();
 function message(who, text, policy, attachment) {
   const card = document.createElement("article"),
@@ -30,9 +37,11 @@ function message(who, text, policy, attachment) {
     const b = document.createElement("button");
     b.className = "attachment";
     b.textContent = "Open in calendar";
-    b.onclick = () => openEvent(attachment);
+    b.type = "button";
+    b.onclick = () => openEvent(attachment, b);
     card.append(b);
   }
+  showThread(true);
   el("thread").append(card);
   el("thread").scrollTop = el("thread").scrollHeight;
   return card;
@@ -42,7 +51,11 @@ el("compose").onsubmit = async (event) => {
   if (el("send").disabled) return;
   const text = el("body").value.trim(),
     subject = replySubject || el("subject").value.trim();
-  if (!text || !subject) return;
+  if (!text || !subject) {
+    el("status").textContent = "Enter a subject and a message.";
+    el(subject ? "body" : "subject").focus();
+    return;
+  }
   el("send").disabled = true;
   el("new-email").disabled = true;
   el("body").disabled = true;
@@ -72,7 +85,8 @@ el("compose").onsubmit = async (event) => {
     }
     if (!resp.ok) throw Error(result.error);
     if (result.case_id) {
-      el("case").textContent = "Case " + result.case_id;
+      el("case").textContent = result.case_id;
+      el("case-info").hidden = false;
       replySubject = replySubject || "Re: " + result.reply_subject;
       el("send").textContent = "Send reply";
       el("compose-label").textContent = "Reply in this thread";
@@ -85,6 +99,7 @@ el("compose").onsubmit = async (event) => {
     el("status").textContent = "";
   } catch (e) {
     mine.remove();
+    showThread(el("thread").childElementCount > 0);
     el("body").value = text;
     el("status").textContent = e.message;
     el("subject").readOnly = Boolean(replySubject);
@@ -92,16 +107,21 @@ el("compose").onsubmit = async (event) => {
     el("body").disabled = false;
     el("send").disabled = false;
     el("new-email").disabled = false;
-    el("body").focus();
+    if (el("compose").hidden) el("new-email").focus({ preventScroll: true });
+    else el("body").focus({ preventScroll: true });
   }
 };
-async function openEvent(key) {
-  const resp = await fetch("/calendar/" + key);
-  if (!resp.ok) {
-    el("status").textContent = "Unable to open the calendar file.";
+async function openEvent(key, trigger) {
+  let data;
+  try {
+    const resp = await fetch("/calendar/" + encodeURIComponent(key));
+    if (!resp.ok) throw Error();
+    data = await resp.json();
+  } catch {
+    el("status").textContent = "The calendar file could not be opened. Try again.";
     return;
   }
-  const data = await resp.json();
+  calendarTrigger = trigger;
   const [y, m, d] = data.date.split("-").map(Number),
     day = new Date(y, m - 1, d, 12);
   el("month").textContent = day.toLocaleDateString("en-US", {
@@ -140,8 +160,10 @@ async function openEvent(key) {
   }
   el("inbox").hidden = true;
   el("calendar").hidden = false;
+  el("event").focus({ preventScroll: true });
 }
 el("back").onclick = () => {
   el("calendar").hidden = true;
   el("inbox").hidden = false;
+  calendarTrigger?.focus();
 };

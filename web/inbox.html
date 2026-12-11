@@ -1,61 +1,74 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="session" content="__SESSION__" />
-    <title>Husky Help Desk · Inbox</title>
-    <link rel="stylesheet" href="/inbox.css" />
-    <script src="/inbox.js" defer></script>
-  </head>
-  <body>
-    <header><strong>Husky Help Desk</strong><span>Student inbox</span><button type="button" class="link" id="new-email" hidden>New email</button></header>
-    <main id="inbox">
-      <div class="heading">
-        <div>
-          <label for="subject">Subject</label
-          ><input id="subject" value="Quick question" maxlength="140" />
-        </div>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="session" content="__SESSION__" />
+  <title>Student inbox · Husky Help Desk</title>
+  <link rel="stylesheet" href="/inbox.css" />
+  <script src="/inbox.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <b class="brand"><i class="brand-mark" aria-hidden="true"></i>Husky Help Desk</b>
+      <span class="workspace">Student workspace</span>
+    </div>
+  </header>
+  <main id="inbox">
+    <div class="sidebar">
+      <h1>Student<br class="desktop-break" /> inbox</h1>
+      <p class="intro">Write to the desk about UW policies, deadlines, and campus services.</p>
+      <div class="post-art" aria-hidden="true">
+        <div class="art-paper"><i></i><b></b></div>
+        <div class="art-envelope"><i></i><b></b></div>
+      </div>
+      <div id="case-info" hidden>
+        <span class="eyebrow">Case reference</span>
         <span id="case"></span>
       </div>
-      <section
-        id="thread"
-        aria-label="Email thread"
-        aria-live="polite"
-      ></section>
+      <button type="button" class="quiet-button" id="new-email" hidden><span aria-hidden="true">＋</span> New email</button>
+    </div>
+    <section class="letter" aria-labelledby="letter-title">
+      <div class="letter-head">
+        <h2 id="letter-title">New email</h2>
+        <span class="mail-icon" aria-hidden="true"></span>
+      </div>
+      <div class="address-row"><span>To</span><strong>Husky Help Desk</strong></div>
+      <div class="address-row subject-row">
+        <label for="subject">Subject</label>
+        <input form="compose" id="subject" value="Quick question" maxlength="140" required autocomplete="off" />
+      </div>
+      <section id="thread" aria-label="Email thread" aria-live="polite" tabindex="0" hidden></section>
       <form id="compose">
-        <label for="body" id="compose-label">Your email</label>
-        <div class="controls">
-          <textarea
-            id="body"
-            required
-            rows="2"
-            placeholder="Write to the help desk…"
-          ></textarea
-          ><button id="send">Send email</button>
+        <label for="body" id="compose-label">Your message</label>
+        <textarea id="body" required rows="4" placeholder="What can we help you with?"></textarea>
+        <div class="compose-footer">
+          <span id="status" role="status"></span>
+          <button id="send" class="primary-button">Send email</button>
         </div>
-        <span id="status" role="status"></span>
       </form>
-    </main>
-    <main id="calendar" hidden>
-      <div class="calhead">
-        <button class="link" id="back">← Email thread</button
-        ><a id="download">Download .ics</a>
-      </div>
-      <div class="calendar-layout">
-        <section>
-          <h1 id="month"></h1>
-          <div id="grid"></div>
-        </section>
-        <aside>
-          <label>Calendar event</label>
-          <h2 id="event"></h2>
-          <strong id="day"></strong>
-          <p>All day</p>
-          <hr />
-          <p id="description"></p>
-        </aside>
-      </div>
-    </main>
-  </body>
+    </section>
+  </main>
+  <main id="calendar" hidden>
+    <div class="calhead">
+      <button class="quiet-button" id="back" type="button">← Email thread</button>
+      <a id="download" class="primary-button" download>Download .ics</a>
+    </div>
+    <div class="calendar-layout">
+      <section class="calendar-sheet" aria-labelledby="month">
+        <p class="eyebrow">Calendar preview</p>
+        <h1 id="month"></h1>
+        <div id="grid"></div>
+      </section>
+      <aside class="event-card">
+        <span class="eyebrow">Calendar event</span>
+        <h2 id="event" tabindex="-1"></h2>
+        <strong id="day"></strong>
+        <p class="all-day">All day</p>
+        <p id="description"></p>
+      </aside>
+    </div>
+  </main>
+</body>
 </html>

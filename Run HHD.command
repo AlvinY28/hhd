@@ -14,4 +14,4 @@ if [[ ! -x .venv/bin/python ]]; then python3 -m venv .venv; fi
 if ! .venv/bin/python -c 'import ollama, icalendar, filelock' 2>/dev/null; then
   .venv/bin/python -m pip install -r requirements.txt
 fi
-exec .venv/bin/python inbox.py --port 0
+exec .venv/bin/python inbox.py --port 0 --state-dir "$PWD/.hhd-state"

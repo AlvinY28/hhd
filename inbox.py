@@ -15,12 +15,13 @@ from icalendar import Calendar
 
 from llm import utils
 from main import deliver
+from staff_cases import read_cases
 
 
 ROOT = Path(__file__).resolve().parent
 
 
-class Inbox(BaseHTTPRequestHandler):
+class LocalDesk(BaseHTTPRequestHandler):
     def send_bytes(self, data, content_type, status=200, headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -38,16 +39,46 @@ class Inbox(BaseHTTPRequestHandler):
     def local_request(self):
         return self.headers.get("Host") == self.server.authority
 
+    def serve_asset(self, name):
+        path = ROOT / "web" / name
+        if name.endswith(".html"):
+            page = path.read_text(encoding="utf-8").replace("__SESSION__", self.server.token)
+            return self.send_bytes(page.encode(), "text/html; charset=utf-8")
+        mime = "text/css" if name.endswith(".css") else "text/javascript"
+        return self.send_bytes(path.read_bytes(), mime + "; charset=utf-8")
+
+
+class StaffDesk(LocalDesk):
     def do_GET(self):
         if not self.local_request():
             return self.send_error(403)
         if self.path == "/":
-            page = (ROOT / "web/inbox.html").read_text().replace("__SESSION__", self.server.token)
-            return self.send_bytes(page.encode(), "text/html; charset=utf-8")
+            return self.serve_asset("staff.html")
+        if self.path in ("/staff.css", "/staff.js"):
+            return self.serve_asset(self.path[1:])
+        if self.path != "/api/staff/cases":
+            return self.send_error(404)
+        if self.headers.get("X-Inbox-Session") != self.server.token:
+            return self.send_error(403)
+        try:
+            cases = read_cases(self.server.state_dir)
+        except (OSError, ValueError) as exc:
+            self.log_error("Cannot read local case history: %s", type(exc).__name__)
+            return self.json_reply({"error": "Case history is temporarily unavailable."}, 503)
+        return self.json_reply({"cases": cases})
+
+    def do_POST(self):
+        return self.send_error(405)
+
+
+class Inbox(LocalDesk):
+    def do_GET(self):
+        if not self.local_request():
+            return self.send_error(403)
+        if self.path == "/":
+            return self.serve_asset("inbox.html")
         if self.path in ("/inbox.css", "/inbox.js"):
-            name = self.path[1:]
-            mime = "text/css" if name.endswith(".css") else "text/javascript"
-            return self.send_bytes((ROOT / "web" / name).read_bytes(), mime + "; charset=utf-8")
+            return self.serve_asset(self.path[1:])
         action, _, key = self.path[1:].partition("/")
         if action == "result":
             if self.headers.get("X-Inbox-Session") != self.server.token:
@@ -64,8 +95,10 @@ class Inbox(BaseHTTPRequestHandler):
             except Exception as exc:
                 self.log_error("Local processing failed: %s", type(exc).__name__)
                 return self.json_reply({"error": "The help desk could not finish. Check Ollama and try again."}, 503)
+        if action not in ("calendar", "download"):
+            return self.send_error(404)
         path = self.server.attachments.get(key)
-        if not path or not path.is_file() or action not in ("calendar", "download"):
+        if not path or not path.is_file():
             return self.send_error(404)
         raw = path.read_bytes()
         if action == "download":
@@ -122,26 +155,31 @@ def process_message(server, subject, body):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--port", type=int)
+    p.add_argument("--staff", action="store_true", help="Open the separate read-only staff desk")
     p.add_argument("--sender", default="student@example.org")
     p.add_argument("--state-dir", type=Path)
     p.add_argument("--no-browser", action="store_true")
     args = p.parse_args()
-    if args.state_dir:
+    if args.state_dir and not args.staff:
         args.state_dir.mkdir(exist_ok=True, parents=True)
         policy = args.state_dir / "policies.json"
         if not policy.exists():
             shutil.copyfile(utils.DATA_FOLDER / "policies.json", policy)
         utils.DATA_FOLDER = args.state_dir
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Inbox)
+    port = args.port if args.port is not None else (8766 if args.staff else 8765)
+    server = ThreadingHTTPServer(("127.0.0.1", port), StaffDesk if args.staff else Inbox)
     server.authority = f"127.0.0.1:{server.server_port}"
-    server.sender = args.sender
-    server.exports = (args.state_dir or ROOT) / "exports"
     server.token = secrets.token_urlsafe(24)
-    server.attachments = {}
-    server.workers = ThreadPoolExecutor(max_workers=1)
-    server.jobs_lock = Lock()
-    server.jobs = {}
+    if args.staff:
+        server.state_dir = args.state_dir or utils.DATA_FOLDER
+    else:
+        server.sender = args.sender
+        server.exports = (args.state_dir or ROOT) / "exports"
+        server.attachments = {}
+        server.workers = ThreadPoolExecutor(max_workers=1)
+        server.jobs_lock = Lock()
+        server.jobs = {}
     url = "http://" + server.authority
     print(url, flush=True)
     if not args.no_browser:
@@ -152,7 +190,8 @@ def main():
         pass
     finally:
         server.server_close()
-        server.workers.shutdown(wait=True, cancel_futures=True)
+        if not args.staff:
+            server.workers.shutdown(wait=True, cancel_futures=True)
 
 
 if __name__ == "__main__":

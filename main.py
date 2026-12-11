@@ -13,7 +13,7 @@ from llm.clarification import explicitly_unsure, get_clarifying_question, rank_f
 from llm.details import extract
 from llm.fact_check import review_draft
 from llm.language import to_english
-from llm.policy_chat import PolicyChat
+from llm.policy_chat import CONTEXTUAL_SAVE, PolicyChat
 from llm.privacy import redact
 from llm.reply import draft_policy_answer, request_kind
 from llm.sorter import classify
@@ -148,6 +148,14 @@ def continue_case(email, previous, export_dir):
     case_id = previous["case_id"]
     chat = PolicyChat(Path(export_dir) / case_id)
     chat.resume_email(previous)
+    body = email["body"].strip()
+    # These complete controls can only select reviewed events from this sender's case.
+    # Free-form requests, including named exports and mixed intents, still need screening.
+    if body.casefold() == "/save" or (chat.pending and body.isdecimal()):
+        return case_chat_reply(chat, body, previous.get("language", "English"), previous)
+    if CONTEXTUAL_SAVE.fullmatch(body):
+        language = "Chinese" if re.search(r"[\u3400-\u9fff]", body) else "English"
+        return case_chat_reply(chat, body, language, previous)
     english = to_english(email["body"])
     screened = redact(english["english_text"])
     safe = screened["redacted_text"]
@@ -174,8 +182,12 @@ def continue_case(email, previous, export_dir):
     # and calendar intent when the English privacy pass found no identifiers.
     if english["language"].casefold() in {"chinese", "mandarin", "mandarin chinese"} and not screened["items_hidden"]:
         safe = redact(email["body"])["redacted_text"]
-    reply = chat.turn(safe)
-    result = {"case_id": case_id, "language": english["language"], "office": previous["office"],
+    return case_chat_reply(chat, safe, english["language"], previous)
+
+
+def case_chat_reply(chat, message, language, previous):
+    reply = chat.turn(message)
+    result = {"case_id": previous["case_id"], "language": language, "office": previous["office"],
               "decision": chat.outcome, "reply": reply, "policy": chat.policy,
               "left_out": [], "staff_note": "Follow-up answered in the same case."}
     if chat.outcome == "answered":

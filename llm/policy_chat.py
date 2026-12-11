@@ -188,7 +188,10 @@ class PolicyChat:
         elif message.isascii() and any(c.isalpha() for c in message) and not message.startswith("/"):
             self.chinese = False
         if self.pending and message.isdecimal():
-            index = int(message)
+            try:
+                index = int(message)
+            except ValueError:  # An overlong number is outside the menu.
+                return self.offer_save()
             if index == 0:
                 self.pending = []
                 return self.say("Cancelled.", "已取消。")
